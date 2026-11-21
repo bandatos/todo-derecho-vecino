@@ -2,323 +2,214 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Todo derecho vecino</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Todo Derecho Vecino</title>
+    <meta name="description" content="Cuente su problema con un vecino, una obra o un local en la Ciudad de México y vea qué leyes le amparan y cómo presentar su denuncia.">
+    <link rel="icon" href="images/tdv_logo_96.jpg">
     <link rel="stylesheet" href="styles.css">
+    <!-- Google Tag Manager (mismo contenedor que bandatos.org, ver bandatos.github.io/_includes/google-tag-manager.html) -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-W8CN86NZ');</script>
+    <!-- End Google Tag Manager -->
 </head>
 <body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
 
-    <h1>Todo derecho vecino</h1>
-    <p class="subtitle">
-        Una herramienta de acompañamiento legal para 
-        ciudadanos afectados por temas vecinales.
-    </p>
-    
-    <img src="images/tdv_logo.jpeg" height="150" />
+<header class="cab">
+    <a class="marca" href="#/"><img src="images/tdv_logo_96.jpg" alt="" width="36" height="36"><span>Todo Derecho Vecino</span></a>
+    <nav class="nav" aria-label="Principal">
+        <a class="solo-ancho" href="#/como-funciona" data-ruta="como-funciona">Cómo funciona</a>
+        <a href="#/guias" data-ruta="guias">Guías</a>
+        <a href="#/mis-tramites" data-ruta="mis-tramites">Mis trámites<span class="contador" id="contador" hidden></span></a>
+    </nav>
+</header>
 
-    <div class="divider"></div>
+<main id="contenido" tabindex="-1">
 
-    <p class="instruction">
-        Escribe tu problema, y dale clic al botón "Enviar" al terminar para ofrecerte una ruta de solución (el modelo actual tarda de 30-60 segundos en cargar la respuesta):
-    </p>
-
-    <!-- <input type="text" id="userInput" placeholder="Escribe tu problema aquí">
-    <button id="submitButton">Enviar</button>
-    <div id="link"></div> -->
-
-    <div class="container">
-        <!-- <h2>Consulta:</h2> -->
-        
-        <!-- <p>Enter your text below. It will be sent to a Cloud Run service for processing, and the output will be displayed here.</p> -->
-
-        <textarea id="userInput" rows="3" cols="100" placeholder="Escribe tu problema aquí"></textarea>
-        <br>
-        <button id="submitButton">Enviar</button>
-
-        <div id="statusMessage" class="message"></div>
-        
-        <div class="output-section">
-            <h2>Respuesta:</h2>
-            <pre id="outputDisplay"></pre> <!-- <pre> preserves whitespace and line breaks -->
+    <!-- Inicio -->
+    <section class="vista" data-vista="inicio" aria-labelledby="t-inicio">
+        <div id="desde-boletin" hidden></div>
+        <div class="dos-col">
+            <div>
+                <h1 id="t-inicio">¿Qué problema tiene con un vecino, una obra o un local?</h1>
+                <form id="form-consulta">
+                    <label class="etiqueta" for="q-inicio">Cuéntelo con sus palabras</label>
+                    <textarea class="campo" id="q-inicio" rows="4" placeholder="Por ejemplo: junto a mi casa abrieron un bar con música fuerte hasta las 3 de la mañana"></textarea>
+                    <p class="aviso alerta" id="aviso-alcance" role="status" hidden>Parece un tema de <b data-tema></b>. Aquí orientamos sobre problemas vecinales y quizá no encuentre respuesta.</p>
+                    <p class="error-campo" id="error-inicio" role="alert" hidden>Escriba su problema antes de buscar.</p>
+                    <button class="boton ancho" type="submit">Buscar qué puedo hacer</button>
+                    <p class="nota">Tarda cerca de un minuto. <a href="#/privacidad">Aviso de privacidad</a></p>
+                </form>
+                <h2 class="h4">Ejemplos</h2>
+                <ul class="chips">
+                    <li><button type="button" data-ejemplo="Junto a mi casa abrieron un bar que pone música muy fuerte hasta las 3 de la mañana todos los fines de semana.">Ruido de un bar</button></li>
+                    <li><button type="button" data-ejemplo="Mi vecino está construyendo un tercer piso y se están cuarteando las paredes de mi casa.">Una obra daña mi casa</button></li>
+                    <li><button type="button" data-ejemplo="Un local puso mesas y lonas en la banqueta y no se puede pasar con carriola.">Invaden la banqueta</button></li>
+                </ul>
+            </div>
+            <div>
+                <h2 class="h4">O vaya directo a una guía</h2>
+                <ul class="lista-enlaces" data-lista-guias></ul>
+            </div>
         </div>
+    </section>
 
-        <div id="errorMessage" class="error-message"></div>
-    </div>
+    <!-- Consulta: conversación, espera y respuesta -->
+    <section class="vista angosta" data-vista="consulta" aria-labelledby="t-consulta" hidden>
+        <h1 id="t-consulta" class="visualmente-oculto">Su consulta</h1>
+        <div class="chat" id="chat" role="log" aria-label="Conversación"></div>
+        <form class="composer" id="composer">
+            <label class="visualmente-oculto" for="composer-campo">Mensaje</label>
+            <textarea class="campo" id="composer-campo" rows="1" placeholder="Escriba aquí…"></textarea>
+            <button class="boton" type="submit" aria-label="Enviar">➤</button>
+        </form>
+    </section>
 
-    <div class="button-container">
-        <button id="btnProblema" class="oval-btn info-toggle" data-info-box="infoBox1" aria-controls="infoBox1" aria-expanded="false">Soy un vecino afectado por un antro irregular sin uso de suelo aprobado</button>
-    </div>
+    <!-- Lista de guías -->
+    <section class="vista angosta" data-vista="guias" aria-labelledby="t-guias" hidden>
+        <h1 id="t-guias">Guías para denunciar</h1>
+        <ul class="lista-enlaces" data-lista-guias></ul>
+    </section>
 
-    <div class="button-container">
-        <button id="btnProblemaNuevo" class="oval-btn info-toggle" data-info-box="infoBox2" aria-controls="infoBox2" aria-expanded="false">Pasos para denunciar en la PAOT</button>
-    </div>
+    <!-- Una guía -->
+    <section class="vista" data-vista="guia" aria-labelledby="t-guia" hidden>
+        <h1 id="t-guia"></h1>
+        <details id="guia-necesita">
+            <summary></summary>
+            <ul class="necesitas"></ul>
+        </details>
+        <div id="guia-pasos"></div>
+    </section>
 
-    <div class="button-container">
-        <button id="btnProblemaNuevo" class="oval-btn info-toggle" data-info-box="infoBox3" aria-controls="infoBox3" aria-expanded="false">Pasos para denunciar con un SUAC</button>
-    </div>
+    <!-- Mis trámites -->
+    <section class="vista angosta" data-vista="mis-tramites" aria-labelledby="t-tramites" hidden>
+        <h1 id="t-tramites">Mis trámites</h1>
+        <div id="lista-tramites"></div>
+        <form id="form-folio" class="tarjeta">
+            <h2 class="h5">Anotar un folio</h2>
+            <label class="etiqueta chica" for="folio-aut">Dónde lo presentó</label>
+            <select id="folio-aut" class="campo">
+                <option>311 (SUAC)</option><option>PAOT</option><option>Alcaldía</option><option>Otro</option>
+            </select>
+            <label class="etiqueta chica" for="folio-num">Folio</label>
+            <input id="folio-num" class="campo" autocomplete="off" required>
+            <button class="boton ancho" type="submit">Guardar</button>
+            <p class="nota">Se guarda solo en este navegador. No hace falta cuenta.</p>
+        </form>
+    </section>
 
-    <div class="button-container">
-        <button id="btnProblemaNuevo" class="oval-btn info-toggle" data-info-box="infoBox4" aria-controls="infoBox4" aria-expanded="false">Otras denuncias</button>
-    </div>
-
-
-    <div id="infoBox1" class="info-box hidden">
-    <head>
-        <meta charset="UTF-8">
-        <title>Plan jurídico para un vecino afectado</title>
-        <style>
-            body {font-family: Arial, sans-serif; line-height: 1.6; margin: 20px;}
-            h1, h2, h3, h4 {margin-top: 1.5em;}
-            .emoji {font-size: 1.2em; vertical-align: middle;}
-            .warning {color: #b71c1c; font-weight: bold;}
-
-            .diagram-wrapper {
-                max-width: 1000px;
-                width: 100%;
-                background: white;
-                padding: 30px;
-                border-radius: 12px;
-                box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-            }
-            /* h2 {
-                text-align: center;
-                color: #1565c0;
-                margin-bottom: 25px;
-            } */
-            svg {
-                width: 100%;
-                height: auto;
-                display: block;
-            }
-            /* Estilos de nodos */
-            .node-rect {
-                fill: #e3f2fd;
-                stroke: #1976d2;
-                stroke-width: 2;
-                rx: 8;
-                ry: 8;
-            }
-            .node-text {
-                font-family: 'Segoe UI', Tahoma, sans-serif;
-                font-size: 14px;
-                fill: #0d47a1;
-                font-weight: 600;
-                text-anchor: middle;
-                dominant-baseline: middle;
-            }
-            /* Estilos de conexiones */
-            .connection {
-                stroke: #64b5f6;
-                stroke-width: 2;
-                fill: none;
-            }
-            .arrow-head {
-                fill: #64b5f6;
-            }
-            /* Etiquetas de decisión */
-            .decision-label {
-                font-size: 11px;
-                fill: #42a5f5;
-                font-weight: 500;
-            }
-
-        </style>
-    </head>
-    <body>
-
-                <!-- Diagrama SVG Embebido (HTML Exclusivo) -->
-        <svg viewBox="0 0 900 620" xmlns="http://www.w3.org/2000/svg">
-            
-            <!-- Definiciones de flechas -->
-            <defs>
-                <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
-                    <path d="M0,0 L0,6 L9,3 z" class="arrow-head"/>
-                </marker>
-            </defs>
-
-            <!-- NIVEL 1: Inicio -->
-            <rect x="300" y="20" width="300" height="50" class="node-rect"/>
-            <text x="450" y="45" class="node-text">1. Define el Conflicto</text>
-
-            <!-- Conexión 1 -->
-            <line x1="450" y1="70" x2="450" y2="110" class="connection" marker-end="url(#arrow)"/>
-
-            <!-- NIVEL 2: Pruebas -->
-            <rect x="300" y="110" width="300" height="50" class="node-rect"/>
-            <text x="450" y="135" class="node-text">2. Recolecta Pruebas</text>
-
-            <!-- Conexión 2 -->
-            <line x1="450" y1="160" x2="450" y2="200" class="connection" marker-end="url(#arrow)"/>
-
-            <!-- NIVEL 3: Decisión Vías de Acción -->
-            <rect x="300" y="200" width="300" height="50" class="node-rect"/>
-            <text x="450" y="225" class="node-text">3. Identifica Vías de Acción</text>
-
-            <!-- Ramas de decisión -->
-            <line x1="300" y1="225" x2="150" y2="225" class="connection"/>
-            <line x1="150" y1="225" x2="150" y2="280" class="connection" marker-end="url(#arrow)"/>
-            <line x1="600" y1="225" x2="750" y2="225" class="connection"/>
-            <line x1="750" y1="225" x2="750" y2="280" class="connection" marker-end="url(#arrow)"/>
-
-            <!-- Rama Izquierda: Administrativa -->
-            <rect x="50" y="280" width="200" height="50" class="node-rect"/>
-            <text x="150" y="305" class="node-text">A. Administrativa</text>
-
-            <!-- Rama Derecha: Civil/Penal -->
-            <rect x="650" y="280" width="200" height="50" class="node-rect"/>
-            <text x="750" y="305" class="node-text">B. Civil/Penal</text>
-
-            <!-- Conexiones hacia Estrategia -->
-            <line x1="150" y1="330" x2="150" y2="380" class="connection"/>
-            <line x1="150" y1="380" x2="450" y2="380" class="connection"/>
-            <line x1="750" y1="330" x2="750" y2="380" class="connection"/>
-            <line x1="750" y1="380" x2="450" y2="380" class="connection"/>
-
-            <!-- Etiquetas de decisión -->
-            <text x="100" y="270" class="decision-label">Administrativa</text>
-            <text x="700" y="270" class="decision-label">Civil/Penal</text>
-
-            <!-- NIVEL 4: Estrategia -->
-            <rect x="300" y="380" width="300" height="50" class="node-rect"/>
-            <text x="450" y="405" class="node-text">4. Estrategia Procesal</text>
-
-            <!-- Conexión 4 -->
-            <line x1="450" y1="430" x2="450" y2="470" class="connection" marker-end="url(#arrow)"/>
-
-            <!-- NIVEL 5: Ejecución -->
-            <rect x="300" y="470" width="300" height="50" class="node-rect"/>
-            <text x="450" y="495" class="node-text">5. Ejecución ante Autoridad</text>
-
-            <!-- Conexión 5 -->
-            <line x1="450" y1="520" x2="450" y2="560" class="connection" marker-end="url(#arrow)"/>
-
-            <!-- NIVEL 6: Decisión Autoridad -->
-            <rect x="300" y="560" width="300" height="50" class="node-rect"/>
-            <text x="450" y="585" class="node-text">6. Siguientes Pasos</text>
-            
-        </svg>
-
-            <h2>1. Define el conflicto</h2>
-            <ol>
-                <li><strong>Identifica el hecho:</strong> ubica el funcionamiento irregular, ruidos o riesgos de seguridad.</li>
-                <li><strong>Determina la consecuencia:</strong> enfócate en la violación de uso de suelo u omisiones de la autoridad.</li>
-                <li><strong>Redacta tu teoría:</strong> explica qué ocurre, por qué es ilegal y si buscas la clausura o sanción.</li>
-            </ol>
-
-            <h2>2. Recolecta pruebas</h2>
-            <ul>
-                <li><strong>Documentos:</strong> toma fotos, videos de horarios y busca el uso de suelo permitido del predio.</li>
-                <li><strong>Testimonios:</strong> reúne declaraciones de otros afectados y registra incidentes específicos.</li>
-                <li><strong>Peritajes:</strong> mide el ruido con apps o solicita informes de impacto vecinal.</li>
-                <li><strong>Bitácora:</strong> anota diariamente fecha, hora y evidencia del hecho.</li>
-            </ul>
-
-            <h2>3. Identifica vías de acción</h2>
-            <ul>
-                <li><strong>Vía administrativa:</strong> denuncia ante la alcaldía para solicitar inspecciones de protección civil, uso de suelo y clausuras. Prepara tu identificación, relato de hechos y firmas de vecinos.</li>
-                <li><strong>Vía civil o penal:</strong> demanda por perturbación de tu derecho al disfrute de la propiedad o denuncia penal por actividades peligrosas si el riesgo es grave.</li>
-            </ul>
-
-            <h2>4. Construye tu estrategia</h2>
-            <ol>
-                <li><strong>Hechos:</strong> separa lo que no tiene discusión (operación del local) de lo controvertido (licencias reales).</li>
-                <li><strong>Derecho:</strong> fundamenta tu defensa en la tranquilidad del hogar y las facultades de la autoridad.</li>
-                <li><strong>Narrativa:</strong> muestra que la afectación es continua, documentada y colectiva.</li>
-            </ol>
-
-            <h2>5. Ejecuta ante la autoridad</h2>
-            <ul>
-                <li><strong>Presenta</strong> tu expediente completo y aporta pruebas desde el inicio para acelerar el proceso.</li>
-                <li><strong>Solicita</strong> tu folio por escrito y realiza visitas presenciales para dar seguimiento continuo.</li>
-            </ul>
-
-            <h2>6. Siguientes pasos</h2>
-            <ul>
-                <li>Si la autoridad no actúa, recurre al <strong>juicio de amparo por omisión</strong>. Necesitarás tus acuses sellados, evidencias de afectación y mapas oficiales.</li>
-                <li>Recolecta firmas, envía cartas conjuntas y solicita reuniones con jefes de verificación o policía preventiva.</li>
-                <li>Evalúa qué autoridades respondieron, completa pruebas faltantes y mantén el expediente listo para judicializar.</li>
-            </ul>
-
-    </div>
-
-
-    <div id="infoBox2" class="info-box hidden">
-        Para iniciar tu denuncia ante la Procuraduría Ambiental y del Ordenamiento Territorial (PAOT), puedes visitar el siguiente enlace:
-        <br>
-        <a href="https://paot.org.mx/denunciantes/inicia-tu-denuncia.php" target="_blank">https://paot.org.mx/denunciantes/inicia-tu-denuncia.php</a>
-        <br>
-        Al llenar la denuncia te pide los datos enlistados abajo. Los datos marcados con un asterisco * rojo en la página son obligatorios:
-        <ul>
-            <li>Tema de la denuncia</li>
-            <li>Datos de contacto</li>
-            <li>Domicilio</li>
-            <li>Descripción del problema. <b>Aquí puedes poner la misma descripción que pusiste arriba, junto con el fundamento legal que te compartimos.</b></li>
-            <li>Dirección de los hechos</li>
+    <!-- Privacidad -->
+    <section class="vista angosta" data-vista="privacidad" aria-labelledby="t-privacidad" hidden>
+        <h1 id="t-privacidad">Aviso de privacidad</h1>
+        <ul class="necesitas">
+            <li>Lo que escribe se manda a un servicio de Bandatos en <b>Google Cloud Run</b> (Estados Unidos), donde un modelo de inteligencia artificial lo procesa para armar la respuesta.</li>
+            <li>No hace falta su nombre, su teléfono ni su dirección. Si los escribe, viajan con la consulta.</li>
+            <li>Guardamos lo que escribe, la respuesta y la fecha en un <b>registro de envíos</b>, sin su IP, para revisar si las respuestas sirven y mejorarlas. <b>[Dónde y por cuánto tiempo.]</b></li>
+            <li><b>Google Analytics</b> cuenta visitas y consultas, pero <b>no recibe el texto</b> de su consulta.</li>
+            <li>Mis trámites se guarda solo en su navegador.</li>
         </ul>
+        <p>Para pedir acceso, corrección o borrado: <a href="mailto:cdmx.bandatos@gmail.com">cdmx.bandatos@gmail.com</a>. <a href="#politica-completa" data-ancla>Política de privacidad completa</a></p>
+        <p>Cómo se arma la respuesta y qué límites tiene: <a href="#/como-funciona">Cómo funciona</a></p>
 
-        <img src="images/photo_4918166754756857279_y.jpg" height="600" />
-        <br>
-        Después de llenar los datos y dar click en enviar al final de la página:
-        <ul>
-            <li>Te dará la opción de poner los datos como confidencales.</li>
-            <li>Te mostrará el botón de enviar.</li>
-            <li>Te mostrará el aviso de privacidad simplificado.</li>
+        <section class="politica" id="politica-completa" aria-labelledby="t-pol">
+            <h2 id="t-pol">Política de privacidad y cookies</h2>
+            <h3>1. Responsable</h3>
+            <p>Bandatos, como parte del proyecto Todo Derecho Vecino. Correo para temas de datos personales: <a href="mailto:cdmx.bandatos@gmail.com">cdmx.bandatos@gmail.com</a>.</p>
+            <h3>2. Qué hace Todo Derecho Vecino</h3>
+            <p>Es una herramienta de orientación para personas con un problema vecinal en la Ciudad de México: ruido, obras, locales sin permiso, uso de la calle. Usted escribe su problema y un programa busca en leyes de la Ciudad de México y arma una respuesta con las vías que tiene y los artículos en los que se basa. También tiene guías paso a paso para denunciar en el 311 (SUAC) y en la PAOT.</p>
+            <p>La respuesta la redacta un modelo de lenguaje (inteligencia artificial). Es orientación general, no asesoría legal para su caso, y puede equivocarse.</p>
+            <h3>3. Datos de quienes usan el sitio</h3>
+            <ul>
+                <li><b>Lo que escribe en la consulta:</b> se manda a un servicio de Bandatos en Google Cloud Run para armar la respuesta. <b>No hace falta que escriba su nombre, su teléfono ni su dirección</b>, ni los de otras personas. Si los escribe, viajan con la consulta.</li>
+                <li><b>Registro de envíos:</b> guardamos el texto de cada consulta, la respuesta, la fecha y hora, la página desde la que llegó y cuánto tardó, sin su dirección IP. Sirve para revisar si las respuestas son correctas y mejorar la herramienta. <b>[Dónde se guarda.]</b></li>
+                <li><b>Registros técnicos:</b> Google Cloud Run registra cada consulta al servicio con la fecha y hora, el resultado y datos de la conexión. <b>[Confirmar si incluye la dirección IP y el texto.]</b></li>
+                <li><b>Analítica:</b> Google Analytics 4, a través de Google Tag Manager, registra las páginas que visita, su tipo de dispositivo, su ciudad aproximada y cuándo envía una consulta, si llegó la respuesta y cuánto tardó. <b>No manda el texto de su consulta.</b> Puede bloquearlo en su navegador y el sitio funciona igual.</li>
+                <li><b>Mis trámites:</b> los folios que anota se guardan solo en su navegador. No pedimos cuenta ni correo.</li>
+            </ul>
+            <p>El sitio no muestra publicidad. No recabamos a sabiendas datos de menores de edad.</p>
+            <h3>4. Proveedores</h3>
+            <ul>
+                <li><b>Google Cloud Run:</b> servidor donde corre el programa que arma las respuestas, en la región us-central1 de Google Cloud, en Estados Unidos.</li>
+                <li><b>Google Analytics 4 y Google Tag Manager:</b> estadísticas de uso. Es la misma medición del resto de bandatos.org.</li>
+                <li><b>GitHub Pages:</b> aloja las páginas del sitio.</li>
+                <li><b>[Servicio del registro de envíos]:</b> guarda el registro de envíos.</li>
+            </ul>
+            <h3>5. Cookies y almacenamiento local</h3>
+            <div class="tabla-scroll" tabindex="0" role="region" aria-label="Cookies y almacenamiento local">
+                <table>
+                    <thead><tr><th scope="col">Nombre</th><th scope="col">Proveedor</th><th scope="col">Finalidad</th><th scope="col">Duración</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>_ga</code>, <code>_ga_MDSF2GN2ME</code></td><td>Google Analytics 4</td><td>Estadísticas de uso</td><td>400 días (unos 13 meses)</td></tr>
+                        <tr><td><code>tdv-tramites</code> (almacenamiento local)</td><td>Este sitio</td><td>Su lista de Mis trámites</td><td>Hasta que la borre</td></tr>
+                        <tr><td><code>tdv-consulta</code> (almacenamiento de sesión)</td><td>Este sitio</td><td>Volver a ver su última respuesta si recarga la página</td><td>Hasta que cierre la pestaña</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>No hay cookies de publicidad. Puede borrar todo esto desde la configuración de su navegador. Si borra los datos del sitio, pierde su lista de Mis trámites.</p>
+            <h3>6. Conservación</h3>
+            <ul>
+                <li>Registro de envíos: <b>[plazo]</b>.</li>
+                <li>Registros técnicos de Cloud Run: <b>[plazo]</b>.</li>
+                <li>Analítica: el plazo configurado en Google Analytics para la propiedad de bandatos.org.</li>
+            </ul>
+            <h3>7. Sus derechos</h3>
+            <p>Puede pedir acceso, rectificación, cancelación u oposición (derechos ARCO) sobre sus datos escribiendo a <a href="mailto:cdmx.bandatos@gmail.com">cdmx.bandatos@gmail.com</a>. Incluya:</p>
+            <ol>
+                <li>Su nombre y un medio para responderle.</li>
+                <li>Una identificación. Puede tapar todo menos el nombre y la foto.</li>
+                <li>La fecha y hora aproximadas de su consulta.</li>
+                <li>Qué pide: acceder, corregir, borrar u oponerse.</li>
+            </ol>
+            <p>Le respondemos en un plazo máximo de 20 días hábiles. Si procede, lo aplicamos en los 15 días hábiles siguientes. Es gratis (arts. 31 y 34 de la <a href="https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf">Ley Federal de Protección de Datos Personales en Posesión de los Particulares</a>).</p>
+            <p>Si no está de acuerdo con nuestra respuesta, puede iniciar un procedimiento de protección de derechos ante la Secretaría Anticorrupción y Buen Gobierno, que es la autoridad de esa ley.</p>
+            <h3>8. Contacto</h3>
+            <p>Para cualquier duda sobre esta política, escriba a <a href="mailto:cdmx.bandatos@gmail.com">cdmx.bandatos@gmail.com</a>.</p>
+            <p class="nota">Última revisión: [fecha de publicación]</p>
+        </section>
+    </section>
+
+    <!-- Cómo funciona -->
+    <section class="vista angosta" data-vista="como-funciona" aria-labelledby="t-como" hidden>
+        <h1 id="t-como">Cómo funciona</h1>
+        <p>Usted cuenta su problema. Un programa busca en leyes de la Ciudad de México los artículos que se relacionan, y un modelo de lenguaje (inteligencia artificial) redacta la respuesta citándolos. El sitio la ordena y le muestra cómo presentar la denuncia.</p>
+        <h2 class="h4">Qué no hace</h2>
+        <ul class="necesitas no-hace">
+            <li>No presenta la denuncia por usted. Eso se hace en el 311, la PAOT o la Alcaldía.</li>
+            <li>No es asesoría legal para su caso. Para eso, consulte a una persona abogada.</li>
+            <li>No conoce su caso ni su juicio, solo lo que usted escribe.</li>
+            <li>Puede equivocarse o dejar fuera una vía.</li>
+            <li>Fuera de los problemas vecinales no tiene leyes para orientarle.</li>
         </ul>
-        <!-- <img src="images/photo_4918166754756857278_y.jpg" height="600" /> -->
-        <img src="images/photo_4918166754756857277_y.jpg" height="600" />
-        <br>
-        Después de dar click en enviar, recibirás un correo de confirmación con tu número de folio. <b>Guarda este correo y el número de folio, ya que te servirá para dar seguimiento a tu denuncia.</b>
-        <img src="images/photo_4918166754756857276_y.jpg" height="600" />
-    </div>
+        <details>
+            <summary>Leyes que aparecieron en las respuestas</summary>
+            <ul>
+                <li>Ley Orgánica de Alcaldías de la CDMX</li>
+                <li>Ley de Desarrollo Urbano del Distrito Federal</li>
+                <li>Ley de Responsabilidad Ambiental de la CDMX</li>
+                <li>Ley Ambiental de la CDMX</li>
+                <li>Ley de Cultura Cívica de la CDMX</li>
+            </ul>
+        </details>
+        <div class="aviso info">
+            <p><b>Su privacidad, en corto</b></p>
+            <ul>
+                <li>Su texto se procesa en Google Cloud Run para armar la respuesta.</li>
+                <li>Guardamos la consulta y la respuesta, sin su IP, para mejorar la herramienta.</li>
+                <li>Google Analytics cuenta visitas, pero no recibe lo que escribe.</li>
+            </ul>
+            <p><a href="#/privacidad">Aviso de privacidad completo</a></p>
+        </div>
+    </section>
 
+</main>
 
-    <div id="infoBox3" class="info-box hidden">
-        Para iniciar tu denuncia ante la Sistema Unificado de Atención Ciudadana (SUAC), puedes visitar el siguiente enlace:
-        <br>
-        <a href="https://311locatel.cdmx.gob.mx/" target="_blank">https://311locatel.cdmx.gob.mx/</a>
-        <br>
-        Desde aquí puedes iniciar tu denincia o consultar otra denuncia que ya hayas enviado. Para iniciar una denuncia, debes dar click en el botón de "Iniciar reporte SUAC":
-        <br>
-        <img src="images/photo_4918166754756857275_y.jpg" height="600" />
-        <br>
-        Aquí debes iniciar sesión con tu correo y constraseña. Si no tienes cuenta, puedes crear una dando click en "Crear cuenta". Si tienes más dudas para crear tu cuenta...
-        <br>
-        <!-- <img src="images/photo_4918166754756857278_y.jpg" height="600" /> -->
-        <img src="images/photo_4918166754756857274_z.jpg" height="600" />
-        <br>
-        Después de ingresar tu correo y contraseña, te pedirá que escojas entre un correo o mensaje de texto celular. Allí te mandará un código de seguridad para terminar de iniciar sesión.</b>
-        <br>
-        <img src="images/photo_4918166754756857273_y.jpg" height="600" />
-        <br>
-        Ahora si, ya puedes meter la denuncia. Te piden la dirección de los hechos:
-        <br>
-        <img src="images/photo_4918166754756857272_x.jpg" height="600" />
-        <br>
-        Después, te pide una descripción del problema. <b>Aquí puedes poner la misma descripción que pusiste arriba, junto con el fundamento legal que te compartimos.</b>
-        <br>
-        <img src="images/photo_4918166754756857271_y.jpg" height="600" />
-        <br>
-        Luego, te pide referencias adicionales sobre la dirección de los hechos. Estos son opcionales. 
-        <br>
-        También te permite subir evidencia en fotos o documentos pdf. Esto es opcional, pero recomendado.
-        <br>
-        Por último, te da la opción de compartir los datos con las autoridades. Esto es necesario para darle seguimiento y asegurar que la denuncia avance.
-        <br>
-        Una vez completados los datos, le debes dar click en Enviar reporte en la esquina derecha al final de la página.
-        <br>
-        <img src="images/photo_4918166754756857270_z.jpg" height="600" />
-        <br>
-        Una vez que le diste click, te confirma que la solicitud fue registrada con un folio. <b> Guarda este folio para darle seguimiento a tu denuncia.</b>   
-        <br>
-        <img src="images/photo_4918166754756857269_z.jpg" height="600" />
-    </div>
+<footer class="pie">
+    Todo Derecho Vecino · <a href="https://bandatos.org/">Bandatos</a> · <a href="#/privacidad">Privacidad</a> · <a href="#/como-funciona">Cómo funciona</a>
+</footer>
 
-
-    <div id="infoBox4" class="info-box hidden">
-        En constucción.
-    </div>
-
-
-    <script src="script.js"></script>
+<script src="script.js"></script>
 </body>
 </html>

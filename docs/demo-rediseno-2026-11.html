@@ -1,0 +1,1471 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Demo del rediseño: Todo Derecho Vecino (noviembre de 2026)</title>
+<style>
+/* Paleta tomada del sitio actual (#235a9f en styles.css) y del logo (azul marino y dorado). */
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  color-scheme: light;
+  --azul: #235a9f; --azul-claro: #e9f0fa; --marino: #173b63; --oro: #8a6d3b; --oro-claro: #f5efe3;
+  --fg: #1d2330; --fg-muted: #586174; --border: #d5dbe6;
+  --bg: #f7f8fb; --bg-card: #ffffff; --bg-soft: #eef1f6;
+  --rojo: #a52a2a; --ok: #2f6b3a;
+  --radius: 10px; --foco: #c2410c;
+  --nota: #fff4c7; --nota-borde: #c9a227;
+}
+body { margin: 0; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--fg); background: #e4e8ef; }
+a { color: var(--azul); }
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.visualmente-oculto { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+html { scroll-behavior: smooth; }
+
+/* ── Página de revisión ── */
+.saltar { position: absolute; left: -999px; top: 0; background: #fff; padding: .5rem 1rem; z-index: 10; }
+.saltar:focus { left: 1rem; }
+.rev-cab { background: var(--marino); color: #fff; padding: 1.5rem 1.25rem; }
+.rev-cab h1 { margin: 0 0 .5rem; font-size: 1.6rem; }
+.rev-cab p { margin: .25rem 0; max-width: 62rem; color: #d7e1ef; }
+.rev-cab a { color: #ffd98a; }
+.rev-cuerpo { max-width: 1180px; margin: 0 auto; padding: 1rem 1.25rem 4rem; }
+.rev-indice { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.rev-indice a { display: inline-block; padding: .4rem .75rem; background: #fff; border: 1px solid var(--border); border-radius: 999px; text-decoration: none; color: var(--fg); font-size: .9rem; }
+.rev-indice a:hover { border-color: var(--azul); }
+.rev-controles { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin: 1.5rem 0; }
+.rev-controles fieldset { border: 0; margin: 0; padding: 0; }
+.rev-controles legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
+.rev-controles label { display: inline-flex; align-items: center; gap: .35rem; margin: 0 1.25rem .25rem 0; min-height: 44px; }
+.rev-controles input { width: 1.15rem; height: 1.15rem; accent-color: var(--azul); }
+.rev-controles p { margin: .25rem 0 0; color: var(--fg-muted); font-size: .9rem; }
+
+.rev-pantalla { display: grid; grid-template-columns: 400px 1fr; gap: 2rem; align-items: start; margin: 3rem 0; scroll-margin-top: 1rem; }
+.rev-pantalla > h2 { grid-column: 1 / -1; margin: 0; font-size: 1.35rem; border-top: 2px solid var(--marino); padding-top: .75rem; }
+.rev-pantalla > h2 small { font-weight: 400; color: var(--fg-muted); font-size: .95rem; }
+@media (max-width: 900px) { .rev-pantalla { grid-template-columns: 1fr; } }
+.rev-pantalla > div { min-width: 0; }
+.rev-pantalla.ancho-grande { grid-template-columns: 1fr; }
+.sel-ancho { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0 0 .6rem; padding: 0; border: 0; }
+.sel-ancho legend { font-size: .82rem; color: var(--fg-muted); padding: 0; margin-bottom: .2rem; width: 100%; }
+.sel-ancho label { display: inline-flex; align-items: center; min-height: 36px; padding: 0 .65rem; border: 1px solid var(--border); border-radius: 999px; background: #fff; font-size: .85rem; cursor: pointer; }
+.sel-ancho input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.sel-ancho input:checked + span { font-weight: 700; color: var(--azul); }
+.sel-ancho label:has(input:checked) { border-color: var(--azul); background: var(--azul-claro); }
+.sel-ancho label:has(input:focus-visible) { outline: 3px solid var(--foco); outline-offset: 2px; }
+.var-actual [data-var="estructurada"], .var-estructurada [data-var="actual"] { display: none !important; }
+.sel-var { margin-bottom: .4rem; }
+.etq-var { display: inline-block; font-size: .78rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px; background: var(--oro-claro); color: var(--oro); border: 1px solid var(--oro); vertical-align: .15em; }
+pre.json { background: var(--bg-soft); border-radius: 6px; padding: .6rem .8rem; font-size: .8rem; overflow: auto; max-height: 320px; }
+.politica h4 { font-size: 1rem; margin: 1.2rem 0 .3rem; }
+.politica p, .politica li { font-size: .9rem; }
+.politica ul, .politica ol { padding-left: 1.2rem; margin: .3rem 0; }
+.politica .tabla-scroll { overflow-x: auto; }
+.politica table { border-collapse: collapse; font-size: .82rem; min-width: 460px; }
+.politica th, .politica td { text-align: left; padding: .35rem .4rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+.politica th { background: var(--bg-soft); }
+.rev-notas { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; }
+.rev-notas h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
+.rev-notas ol, .rev-notas ul { margin: 0 0 1rem; padding-left: 1.4rem; }
+.rev-notas li { margin-bottom: .45rem; }
+.antes { background: #f9eded; border-left: 4px solid var(--rojo); padding: .6rem .8rem; margin: 0 0 1rem; font-size: .95rem; }
+.antes strong { color: var(--rojo); }
+.pendiente { background: var(--nota); border-left: 4px solid var(--nota-borde); padding: .6rem .8rem; font-size: .95rem; margin: 0 0 1rem; }
+.sinverif { font-size: .85rem; background: var(--bg-soft); padding: 0 .3rem; border-radius: 4px; white-space: nowrap; }
+.rev-tabla { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.rev-tabla th, .rev-tabla td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+.rev-tabla th { background: var(--bg-soft); }
+.rev-tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
+.evidencia { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 900px) { .evidencia { grid-template-columns: 1fr; } }
+.rev-fuente { font-size: .82rem; color: var(--fg-muted); margin-top: .5rem; }
+
+/* Gráfico de barras horizontal, una serie */
+.grafico { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin: 0; }
+.grafico h3 { margin: 0; font-size: 1.05rem; }
+.grafico .sub { margin: .1rem 0 .8rem; color: var(--fg-muted); font-size: .9rem; }
+.barras { display: grid; grid-template-columns: max-content 1fr; gap: .45rem .75rem; align-items: center; }
+.barras .etq { font-size: .9rem; }
+.barras .pista { position: relative; height: 22px; background: linear-gradient(to right, var(--bg-soft) 1px, transparent 1px) 0 0 / 16.666% 100%; border-left: 1px solid var(--fg-muted); }
+.barras .barra { height: 100%; background: var(--azul); border-radius: 0 4px 4px 0; }
+.barras .barra.error { background: var(--rojo); }
+.barras .valor { position: absolute; top: 50%; transform: translateY(-50%); font-size: .85rem; font-variant-numeric: tabular-nums; padding-left: .35rem; white-space: nowrap; }
+.barras .franja { position: absolute; top: -4px; bottom: -4px; background: rgba(201,162,39,.18); border-left: 2px dashed var(--nota-borde); border-right: 2px dashed var(--nota-borde); }
+
+/* ── Marco de teléfono ── */
+.marco { width: 100%; overflow: hidden; }
+.telefono { --w: 360px; --h: 680px; width: calc(var(--w) + 20px); height: calc(var(--h) + 78px); border: 10px solid #111; border-radius: 28px; background: var(--bg); overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,.15); transform-origin: top left; }
+.telefono-pantalla { container: app / inline-size; flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; position: relative; }
+.nav-barra { flex: none; background: #dfe3ea; padding: .35rem .5rem .45rem; border-bottom: 1px solid #c4cad5; font-size: .78rem; height: 58px; }
+.nav-pestana { display: inline-flex; align-items: center; gap: .35rem; background: #fff; border-radius: 8px 8px 0 0; padding: .15rem .6rem; max-width: 80%; height: 22px; }
+.nav-pestana img { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.nav-titulo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-titulo.nuevo { font-weight: 700; }
+.nav-url { display: flex; align-items: center; gap: .3rem; background: #fff; border-radius: 999px; padding: .15rem .7rem; color: #4a5162; white-space: nowrap; overflow: hidden; height: 22px; margin-top: 2px; }
+.nav-url span { overflow: hidden; text-overflow: ellipsis; }
+.nav-url b { color: #111; font-weight: 400; }
+.telefono-rotulo { font-size: .8rem; color: var(--fg-muted); text-align: center; margin: .4rem 0 0; }
+
+/* ── Interfaz propuesta ── */
+.app { font-size: 16px; }
+.app-cab { display: flex; align-items: center; gap: .5rem; padding: .4rem .75rem; background: var(--bg-card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 3; }
+.app-marca { display: flex; align-items: center; gap: .45rem; text-decoration: none; color: var(--marino); margin-right: auto; font-weight: 700; font-size: .98rem; line-height: 1.1; }
+.app-marca img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.app-nav { display: flex; gap: .1rem; }
+.app-nav a { display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; padding: 0 .5rem; border-radius: var(--radius); font-size: .9rem; color: var(--fg); text-decoration: none; white-space: nowrap; }
+.app-nav a[aria-current="page"] { color: var(--azul); font-weight: 700; box-shadow: inset 0 -3px 0 var(--azul); border-radius: 0; }
+.app-nav .solo-ancho { display: none; }
+.contador { background: var(--azul); color: #fff; border-radius: 999px; font-size: .72rem; padding: 0 .4rem; min-width: 1.2rem; text-align: center; }
+.app-main { padding: 1rem .9rem 2rem; max-width: 1040px; margin: 0 auto; }
+.app h3 { font-size: 1.35rem; line-height: 1.25; margin: .25rem 0 .8rem; color: var(--marino); }
+.app h4 { font-size: 1.05rem; margin: 1.4rem 0 .5rem; }
+.etiqueta { display: block; font-weight: 600; margin-bottom: .3rem; }
+.campo { width: 100%; font: inherit; padding: .7rem .8rem; border: 2px solid #8792a6; border-radius: var(--radius); background: #fff; resize: vertical; }
+.campo:focus { border-color: var(--azul); }
+.boton { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 48px; padding: .6rem 1.1rem; font: inherit; font-weight: 700; color: #fff; background: var(--azul); border: 0; border-radius: var(--radius); cursor: pointer; text-decoration: none; text-align: center; }
+.boton:hover { background: var(--marino); }
+.boton.ancho { width: 100%; margin-top: .6rem; }
+.boton.sec { background: #fff; color: var(--azul); border: 2px solid var(--azul); }
+.boton.sec:hover { background: var(--azul-claro); }
+.boton-texto { background: none; border: 0; font: inherit; color: var(--azul); text-decoration: underline; cursor: pointer; min-height: 44px; padding: 0 .25rem; }
+.nota { font-size: .88rem; color: var(--fg-muted); margin: .5rem 0 0; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 0; padding: 0; list-style: none; }
+.chips button { min-height: 44px; padding: .3rem .8rem; border: 1px solid var(--border); border-radius: 999px; background: #fff; font: inherit; font-size: .9rem; cursor: pointer; color: var(--fg); }
+.chips button:hover { border-color: var(--azul); color: var(--azul); }
+.lista-enlaces { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--border); }
+.lista-enlaces li { border-bottom: 1px solid var(--border); }
+.lista-enlaces a { display: flex; flex-direction: column; padding: .65rem .2rem; min-height: 44px; text-decoration: none; color: var(--fg); }
+.lista-enlaces a b { color: var(--azul); }
+.lista-enlaces small { color: var(--fg-muted); }
+.tarjeta { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: .85rem .9rem; margin: 0 0 .7rem; }
+.tarjeta.principal { border: 2px solid var(--azul); }
+.tarjeta h5 { margin: 0 0 .25rem; font-size: 1.02rem; }
+.tarjeta p { margin: .2rem 0; font-size: .93rem; }
+.tarjeta .boton { margin-top: .55rem; width: 100%; }
+.num-via { display: inline-flex; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--azul); color: #fff; font-size: .85rem; align-items: center; justify-content: center; margin-right: .35rem; vertical-align: .05em; }
+/* Conversación */
+.chat { display: flex; flex-direction: column; gap: .6rem; padding-bottom: 1rem; }
+.msg { max-width: 88%; padding: .6rem .8rem; border-radius: 16px; font-size: .93rem; line-height: 1.45; }
+.msg p { margin: .2rem 0; }
+.msg.usuario, .contaste { align-self: flex-end; margin-left: auto; background: var(--azul); color: #fff; border-bottom-right-radius: 4px; }
+.sis-fila { display: flex; gap: .45rem; align-items: flex-end; align-self: flex-start; max-width: 92%; }
+.sis-fila img, .sis-etq img { width: 28px; height: 28px; border-radius: 50%; flex: none; object-fit: cover; }
+.msg.sistema { background: #fff; border: 1px solid var(--border); border-bottom-left-radius: 4px; max-width: none; }
+.msg .acciones { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .5rem; }
+.msg .acciones .boton, .msg .acciones a.boton { min-height: 44px; padding: .35rem .9rem; font-size: .9rem; }
+.msg .necesitas { margin: .3rem 0 0; }
+.msg .progreso { margin: .5rem 0 .3rem; }
+.composer { position: sticky; bottom: 0; background: var(--bg); padding: .6rem 0 .3rem; display: flex; gap: .4rem; align-items: flex-end; border-top: 1px solid var(--border); }
+.composer textarea { flex: 1; min-height: 48px; resize: none; }
+.composer .boton { min-width: 48px; padding: .6rem .8rem; }
+.composer textarea:disabled { background: var(--bg-soft); }
+.contaste { width: fit-content; max-width: 88%; padding: .6rem .8rem; border-radius: 16px; border-bottom-right-radius: 4px; font-size: .93rem; display: block; }
+.contaste q { quotes: none; }
+.contaste a { color: #fff; margin-left: .4rem; font-size: .85rem; }
+.sis-etq { display: flex; align-items: center; gap: .45rem; font-size: .85rem; color: var(--fg-muted); margin: .9rem 0 .2rem; }
+details { border-top: 1px solid var(--border); padding: .2rem 0; }
+details:last-of-type { border-bottom: 1px solid var(--border); }
+summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+details ul { margin: .2rem 0 .7rem; padding-left: 1.2rem; font-size: .92rem; }
+.util { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; }
+.util button[aria-pressed="true"] { background: var(--azul); color: #fff; }
+.progreso { height: 10px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; margin: .8rem 0 .4rem; }
+.progreso div { height: 100%; width: 0; background: var(--azul); transition: width .9s linear; }
+.estado-espera { font-weight: 600; min-height: 1.5em; }
+.aviso { border-radius: var(--radius); padding: .8rem .9rem; margin: 0 0 1rem; }
+.aviso.info { background: var(--azul-claro); border-left: 4px solid var(--azul); }
+.aviso.alerta { background: var(--oro-claro); border-left: 4px solid var(--oro); }
+.aviso.error { background: #f9eded; border-left: 4px solid var(--rojo); }
+.aviso p { margin: .2rem 0; }
+.pasos-cab { display: flex; justify-content: space-between; align-items: center; font-size: .9rem; color: var(--fg-muted); }
+.paso img { display: block; width: 100%; max-width: 360px; max-height: 300px; object-fit: cover; object-position: top; border: 1px solid var(--border); border-radius: 6px; margin: .6rem auto; }
+.paso p { margin: .4rem 0; }
+.paso-nav { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .6rem; }
+.fijo-abajo { position: sticky; bottom: 0; background: linear-gradient(to top, var(--bg) 70%, transparent); padding: .8rem 0 .2rem; }
+.necesitas { list-style: none; padding: 0; margin: .3rem 0 .8rem; }
+.necesitas li { padding-left: 1.6rem; position: relative; margin: .3rem 0; font-size: .93rem; }
+.necesitas li::before { content: "✓"; position: absolute; left: .2rem; color: var(--ok); font-weight: 700; }
+.necesitas.no-hace li::before { content: "✕"; color: var(--rojo); }
+.tramite { display: grid; grid-template-columns: 1fr auto; gap: .2rem .6rem; }
+.tramite .folio { font-family: ui-monospace, monospace; font-size: 1.05rem; font-weight: 700; }
+.vacio { text-align: center; padding: 1.5rem .5rem; color: var(--fg-muted); }
+.pie-app { margin-top: 2rem; padding-top: .8rem; border-top: 1px solid var(--border); font-size: .82rem; color: var(--fg-muted); }
+.pie-app a { color: var(--fg-muted); }
+.dos-col > * + * { margin-top: 1rem; }
+.respuesta-modelo { font-size: .93rem; border-bottom-left-radius: 4px; }
+.pasos-inline { border-top: 1px solid var(--border); margin-top: .7rem; padding-top: .6rem; }
+.pasos-inline img { display: block; width: 100%; max-height: 220px; object-fit: cover; object-position: top; border: 1px solid var(--border); border-radius: 6px; margin: .4rem 0; }
+.pasos-inline .paso-nav { margin-top: .4rem; }
+.texto-denuncia { font-size: .9rem; line-height: 1.45; }
+.respuesta-modelo p, .respuesta-modelo li { margin: .35rem 0; }
+.respuesta-modelo ul, .respuesta-modelo ol { padding-left: 1.2rem; margin: .3rem 0; }
+.respuesta-modelo.recortado { max-height: 15em; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent); mask-image: linear-gradient(to bottom, #000 70%, transparent); }
+
+/* Breakpoints con container queries: cada marco se comporta como la pantalla real */
+@container app (min-width: 600px) {
+  .app-main { padding: 1.5rem 1.5rem 2rem; }
+  .app h3 { font-size: 1.6rem; }
+  .boton.ancho { width: auto; min-width: 16rem; }
+  .vias { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+  .vias .tarjeta { margin: 0; }
+}
+@container app (min-width: 1000px) {
+  .app-nav .solo-ancho { display: inline-flex; }
+  .app-main { padding: 2rem 2rem 3rem; }
+  .dos-col { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: start; }
+  .dos-col > * + * { margin-top: 0; }
+  .paso { display: grid; grid-template-columns: 1fr 360px; gap: 1.5rem; align-items: start; }
+}
+</style>
+</head>
+<body>
+<a class="saltar" href="#principal">Saltar al contenido</a>
+
+<header class="rev-cab">
+  <h1>Demo del rediseño de Todo Derecho Vecino</h1>
+  <p>19 de noviembre de 2026. Cada marco es una pantalla de la propuesta (<a href="rediseno-2026-11.md">docs/rediseno-2026-11.md</a>) y se puede tocar: escribir, enviar, avanzar en la guía, guardar un folio. A la derecha, qué cambia frente al sitio de hoy y por qué.</p>
+  <p><b>Todo se hace sin modificar el backend.</b> El sitio sigue mandando el mismo pedido a Cloud Run y recibe el mismo HTML. Lo que cambia es cómo el navegador limpia, ordena y muestra esa respuesta. La pantalla 3 procesa en vivo dos respuestas reales del modelo del 19 de noviembre, sin revisión legal. Los folios son inventados.</p>
+</header>
+
+<main id="principal" class="rev-cuerpo">
+  <nav aria-label="Pantallas de la demo">
+    <ul class="rev-indice">
+      <li><a href="#evidencia">Por qué</a></li>
+      <li><a href="#p-inicio">1. Inicio</a></li>
+      <li><a href="#p-espera">2. Espera</a></li>
+      <li><a href="#p-respuesta">3. Respuesta</a></li>
+      <li><a href="#p-fuera">4. Fuera de alcance</a></li>
+      <li><a href="#p-error">4b. Error</a></li>
+      <li><a href="#p-guia">5. Guía paso a paso</a></li>
+      <li><a href="#p-tramites">6. Mis trámites</a></li>
+      <li><a href="#p-boletin">7. Desde el Boletín</a></li>
+      <li><a href="#p-privacidad">8. Privacidad</a></li>
+      <li><a href="#p-como">9. Cómo funciona</a></li>
+      <li><a href="#criterios">Criterios</a></li>
+    </ul>
+  </nav>
+
+
+  <section id="evidencia" aria-labelledby="titulo-evidencia">
+    <h2 id="titulo-evidencia">Por qué este rediseño</h2>
+    <p>El sitio tiene las dos mitades de lo que una persona vecina necesita, un chatbot que dice qué ley la ampara y guías para hacer la denuncia, pero no las une. En el celular no se ve dónde escribir, la respuesta tarda casi un minuto sin señal y termina con "ignora los demás botones". Fuera de lo vecinal el modelo responde que no tiene información, pero igual manda a denunciar en el 311. Y a veces el servidor falla con un error técnico, sin importar el tema.</p>
+    <div class="evidencia">
+      <figure class="grafico" id="g-tiempos">
+        <h3>Cuánto tarda la respuesta</h3>
+        <p class="sub">Segundos, pedidos de prueba al backend. La franja es lo que promete la página (30 a 60 s).</p>
+        <div class="barras" role="img" aria-labelledby="g-tiempos-desc">
+          <span class="etq">Bar con música fuerte</span>
+          <div class="pista"><div class="franja" style="left:50%;width:50%"></div><div class="barra" style="width:77.6%"></div><span class="valor" style="left:77.6%">46,6 s</span></div>
+          <span class="etq">Obra que cuartea paredes</span>
+          <div class="pista"><div class="franja" style="left:50%;width:50%"></div><div class="barra" style="width:79.6%"></div><span class="valor" style="left:79.6%">47,8 s</span></div>
+          <span class="etq">Banqueta, servidor despierto</span>
+          <div class="pista"><div class="franja" style="left:50%;width:50%"></div><div class="barra" style="width:75.9%"></div><span class="valor" style="left:75.9%">45,5 s</span></div>
+          <span class="etq">Demanda de un banco</span>
+          <div class="pista"><div class="franja" style="left:50%;width:50%"></div><div class="barra error" style="width:9.7%"></div><span class="valor" style="left:9.7%">5,8 s · error 500 (otra vez: 200)</span></div>
+          <span class="etq">Despertar el servidor (GET)</span>
+          <div class="pista"><div class="franja" style="left:50%;width:50%"></div><div class="barra" style="width:94.8%;opacity:.55"></div><span class="valor" style="left:auto;right:.3rem">56,9 s, después 0,1 s</span></div>
+        </div>
+        <p id="g-tiempos-desc" class="visualmente-oculto">Bar con música fuerte 46,6 segundos. Obra que cuartea paredes 47,8 segundos. Banqueta con el servidor despierto 45,5 segundos. Demanda de un banco 5,8 segundos y error 500, la misma consulta respondió bien en otro intento. Un GET con el servidor dormido 56,9 segundos y el siguiente 0,1. Escala de 0 a 60 segundos.</p>
+        <figcaption class="rev-fuente">Fuente: curl al backend en Cloud Run, 19/11/2026. Con el servidor despierto la respuesta igual tarda unos 45 s: es lo que tarda en generarse. Si el servidor estaba dormido, despertarlo suma cerca de un minuto más. Son seis pedidos, no una medición.</figcaption>
+      </figure>
+      <div class="rev-notas" style="margin:0">
+        <h3>Medido en un celular (390 × 844)</h3>
+        <table class="rev-tabla">
+          <caption class="visualmente-oculto">Medidas del sitio actual en el celular</caption>
+          <thead><tr><th scope="col">Qué</th><th scope="col" class="num">Hoy</th><th scope="col">Debería</th></tr></thead>
+          <tbody>
+            <tr><td>Dónde empieza el campo</td><td class="num">879 px</td><td>en la 1.ª pantalla (844)</td></tr>
+            <tr><td>Ancho del campo</td><td class="num">717 px</td><td>≤ 390</td></tr>
+            <tr><td>Botón Enviar</td><td class="num">54 × 21</td><td>≥ 44 de alto</td></tr>
+            <tr><td>Ancho con la guía SUAC abierta</td><td class="num">1355 px</td><td>390</td></tr>
+            <tr><td>Alto de la guía SUAC</td><td class="num">7404 px</td><td>un paso por pantalla</td></tr>
+            <tr><td>Texto del diagrama del plan</td><td class="num">3,8 px</td><td>≥ 14</td></tr>
+          </tbody>
+        </table>
+        <p class="rev-fuente">Chrome headless sobre la copia local de <code>main</code> (153ebc3). Igual a lo publicado.</p>
+        <p class="pendiente" style="margin-top:.8rem"><strong>Sin datos de uso todavía:</strong> el sitio publicado no tiene analítica. Lo único medido es que desde el Boletín Judicial salieron 6 clics a TDV en casi un mes. El perfil se toma del Boletín y es una hipótesis. La copia local ya tiene GTM (<code>GTM-W8CN86NZ</code>, la misma propiedad de bandatos.org) y los eventos <code>tdv_consulta</code>, <code>tdv_respuesta</code> y <code>tdv_error</code>: dos semanas publicada dan la línea de base.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. Inicio -->
+  <section class="rev-pantalla" id="p-inicio" aria-labelledby="t-inicio">
+    <h2 id="t-inicio">1. Inicio <small>escribir en la primera pantalla</small></h2>
+    <div>
+      <div class="telefono"><div class="telefono-pantalla app">
+        <header class="app-cab" data-cab></header>
+        <div class="app-main">
+          <div class="dos-col">
+            <div>
+              <h3>¿Qué problema tiene con un vecino, una obra o un local?</h3>
+              <form class="form-consulta" action="#p-espera">
+                <label class="etiqueta" for="q-inicio">Cuéntelo con sus palabras</label>
+                <textarea class="campo" id="q-inicio" rows="4" placeholder="Por ejemplo: junto a mi casa abrieron un bar con música fuerte hasta las 3 de la mañana"></textarea>
+                <p class="aviso alerta" id="aviso-alcance" role="status" hidden style="margin:.5rem 0 0;font-size:.9rem">Parece un tema de <b data-tema></b>. Aquí orientamos sobre problemas vecinales y quizá no encuentre respuesta. <a href="#p-fuera">Dónde le pueden ayudar</a></p>
+                <button class="boton ancho" type="submit">Buscar qué puedo hacer</button>
+                <p class="nota">Tarda cerca de un minuto. <a href="#p-privacidad">Aviso de privacidad</a></p>
+              </form>
+              <h4>Ejemplos</h4>
+              <ul class="chips">
+                <li><button type="button" data-ejemplo="Junto a mi casa abrieron un bar que pone música muy fuerte hasta las 3 de la mañana todos los fines de semana.">Ruido de un bar</button></li>
+                <li><button type="button" data-ejemplo="Mi vecino está construyendo un tercer piso y se están cuarteando las paredes de mi casa.">Una obra daña mi casa</button></li>
+                <li><button type="button" data-ejemplo="Un local puso mesas y lonas en la banqueta y no se puede pasar con carriola.">Invaden la banqueta</button></li>
+              </ul>
+            </div>
+            <div>
+              <h4>O vaya directo a una guía</h4>
+              <ul class="lista-enlaces">
+                <li><a href="#p-guia"><b>Denunciar en el 311 (SUAC)</b><small>Ruido, locales, servicios. Necesita una cuenta.</small></a></li>
+                <li><a href="#p-guia"><b>Denunciar en la PAOT</b><small>Obras, uso de suelo, medio ambiente.</small></a></li>
+                <li><a href="#p-guia"><b>Plan para un local sin permiso</b><small>De las pruebas al amparo, en seis pasos.</small></a></li>
+              </ul>
+            </div>
+          </div>
+          <p class="pie-app">Todo Derecho Vecino · Bandatos · <a href="#p-privacidad">Privacidad</a> · <a href="#p-como">Cómo funciona</a></p>
+        </div>
+      </div></div>
+      <p class="telefono-rotulo">el campo y el botón sin hacer scroll</p>
+    </div>
+    <div class="rev-notas">
+      <p class="antes"><strong>Hoy:</strong> en el celular la primera pantalla tiene título, subtítulo, el logo de 150 px y la instrucción a 26 px. El campo empieza en 879 px, mide 717 px de ancho y abre un scroll horizontal. El botón Enviar mide 54 × 21 px.</p>
+      <h3>Qué cambia</h3>
+      <ol>
+        <li>La pregunta, el campo y el botón en la primera pantalla. El campo con etiqueta visible y a ancho completo.</li>
+        <li>El logo baja a 36 px en el encabezado, que queda de una línea con dos accesos: Guías y Mis trámites.</li>
+        <li>Debajo del botón, en una línea, el tiempo de espera y el enlace al "Aviso de privacidad", el nombre que usa la ley para este texto. No hay aviso previo sobre datos personales: lo cubre la política de privacidad.</li>
+        <li>Al buscar, la página pasa a la conversación (pantalla 2). Si el texto es corto, ahí el sistema pide más detalle. Probá escribir "ruido" y buscar.</li>
+        <li>Ejemplos que llenan el campo al tocarlos. Muestran qué problemas sirven. Probalos.</li>
+        <li>Aviso de alcance mientras se escribe: si el texto tiene palabras como deuda, banco, divorcio, pensión o despido, aparece una línea que avisa que no es vecinal, antes de hacer esperar un minuto. Es una lista de palabras en el navegador, sin tocar el backend. Probá escribir "me demandó un banco".</li>
+        <li>Al tocar el campo, el navegador manda un pedido vacío a Cloud Run para despertarlo mientras la persona escribe (ver pantalla 2).</li>
+        <li>Las guías pasan de cuatro botones de 32 px (casi 800 px de alto) a una lista de enlaces con una línea de para qué sirve cada una. "Otras denuncias (en construcción)" sale.</li>
+        <li><b>Todo el sitio de usted</b>, igual que las respuestas del modelo. "Ciudadanos" y "un vecino afectado" pasan a "persona vecina" o a usted.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 2. Conversación -->
+  <section class="rev-pantalla" id="p-espera" aria-labelledby="t-espera">
+    <h2 id="t-espera">2. Conversación y espera <small>los mensajes del sistema, en forma de chat</small></h2>
+    <div>
+      <div class="telefono"><div class="telefono-pantalla app">
+        <header class="app-cab" data-cab></header>
+        <div class="app-main" style="padding-bottom:0">
+          <div class="chat" id="chat" role="log" aria-label="Conversación"></div>
+          <form class="composer" id="composer">
+            <label class="visualmente-oculto" for="composer-campo">Mensaje</label>
+            <textarea class="campo" id="composer-campo" rows="1" placeholder="Escriba aquí…"></textarea>
+            <button class="boton" type="submit" aria-label="Enviar">➤</button>
+          </form>
+        </div>
+      </div></div>
+      <p class="telefono-rotulo">conversación simulada, la espera dura 12 s</p>
+    </div>
+    <div class="rev-notas">
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:0 0 1rem">
+        <button type="button" class="boton sec" data-probar="largo">Probar con un texto completo</button>
+        <button type="button" class="boton sec" data-probar="corto">Probar con un texto corto</button>
+        <button type="button" class="boton sec" id="probar-sonido">Reproducir el sonido</button>
+      </div>
+      <p class="antes"><strong>Hoy:</strong> después de tocar Enviar aparece "Processing your text..." (en inglés), fijo, sin región <code>aria-live</code>. Las respuestas de prueba tardaron entre 45,5 y 47,8 s.</p>
+      <h3>Qué cambia</h3>
+      <ol>
+        <li><b>Estructura de chat para todo lo que dice el sistema</b>, aunque no venga del modelo: el pedido de más detalle, la espera, "mientras tanto" y el aviso de respuesta lista son mensajes del sitio, con el avatar de TDV a la izquierda. Lo que escribe la persona va a la derecha.</li>
+        <li><b>Texto corto:</b> con menos de 8 palabras, el sistema responde "Cuéntenos un poco más: qué pasa, dónde y desde cuándo" con un botón "Enviar así". Si la persona escribe otro mensaje, al backend se mandan los dos juntos. En SociedadGPT los mensajes fueron de una o dos palabras.</li>
+        <li><b>Espera en un mensaje</b> con barra de progreso y estado en una región <code>role="status"</code>: "Leyendo su problema", "Buscando en las leyes de la CDMX", "Armando su ruta". Son aproximados, porque el backend no informa en qué etapa está. El campo de abajo queda deshabilitado mientras tanto.</li>
+        <li><b>"Mientras tanto, prepare esto"</b> como mensaje aparte, con lo que sirve para cualquier denuncia.</li>
+        <li><b>La respuesta encuentra a la persona:</b> mensaje "Su respuesta está lista", "(1)" en el título de la pestaña (mirá la barra del navegador del marco), vibración en el celular y un sonido corto si la persona ya tocó la página.</li>
+        <li><b>La respuesta queda guardada</b> en <code>sessionStorage</code>: si la persona recarga o vuelve atrás, la ve sin esperar otro minuto.</li>
+        <li><b>Medir si la vio, no solo si llegó:</b> <code>tdv_respuesta_vista</code> con la pestaña visible y <code>tdv_abandono</code> si se va durante la espera (<code>pagehide</code>).</li>
+        <li><b>Despertar el servidor antes de enviar:</b> un GET con el servidor dormido tardó 56,9 s y el siguiente 0,1 s. El sitio lo manda al tocar el campo del inicio.</li>
+        <li>Cancelar deja un mensaje del sistema y el texto queda para volver a enviarlo (<code>AbortController</code> en el <code>fetch</code>).</li>
+      </ol>
+      <p class="pendiente"><strong>Lo que el frente no puede bajar:</strong> con el servidor despierto la respuesta igual tardó 45,5 s, que es lo que tarda en generarse. Por eso la espera se explica y se usa en vez de esconderse.</p>
+    </div>
+  </section>
+
+  <!-- 3. Respuesta -->
+  <section class="rev-pantalla" id="p-respuesta" aria-labelledby="t-respuesta">
+    <h2 id="t-respuesta">3. Respuesta <small data-var="actual">la misma respuesta del modelo, ordenada en el navegador</small><small data-var="estructurada">el backend devuelve las vías por separado</small></h2>
+    <div>
+      <div class="telefono"><div class="telefono-pantalla app">
+        <header class="app-cab" data-cab></header>
+        <div class="app-main">
+          <div class="contaste"><q id="r-contaste"></q><a href="#p-inicio">Editar</a></div>
+          <p class="sis-etq" data-avatar>Todo Derecho Vecino</p>
+          <div class="dos-col" data-var="estructurada">
+            <div>
+              <h3 style="margin-top:1rem">Qué puede hacer</h3>
+              <div class="vias" id="e-vias"></div>
+            </div>
+            <div>
+              <h4 style="margin-top:1rem"><label for="e-texto">Texto para su denuncia</label></h4>
+              <p class="nota" style="margin:0 0 .4rem" id="e-texto-ayuda">Lo redactó el programa a partir de lo que nos contó. Revíselo y corríjalo antes de copiarlo.</p>
+              <textarea class="campo texto-denuncia" id="e-texto" rows="7" aria-describedby="e-texto-ayuda"></textarea>
+              <button type="button" class="boton ancho" id="e-copiar">Copiar</button>
+              <p class="nota" role="status" id="e-copiar-estado">Péguelo en "Descripción del problema" del 311 o de la PAOT.</p>
+              <details style="margin-top:1rem">
+                <summary>En qué leyes se basa (<span id="e-ncitas">0</span>)</summary>
+                <ul id="e-citas"></ul>
+              </details>
+              <details>
+                <summary>Esto no es asesoría legal</summary>
+                <p style="font-size:.92rem;margin:.2rem 0 .7rem">Es orientación general a partir de las leyes de la CDMX, armada por un programa que puede equivocarse. Para su caso concreto, consulte a una persona abogada. <a href="#p-como">Cómo funciona</a></p>
+              </details>
+              <div class="util" role="group" aria-label="¿Le sirvió?">
+                <span>¿Le sirvió?</span>
+                <button type="button" class="chips-btn boton sec" aria-pressed="false" style="min-height:44px;padding:.3rem 1rem">Sí</button>
+                <button type="button" class="chips-btn boton sec" aria-pressed="false" style="min-height:44px;padding:.3rem 1rem">No</button>
+              </div>
+            </div>
+          </div>
+          <div class="dos-col" data-var="actual">
+            <div>
+              <div class="tarjeta respuesta-modelo" id="r-cuerpo" style="margin-top:.2rem"></div>
+              <button type="button" class="boton-texto" id="r-mas" aria-expanded="false" aria-controls="r-cuerpo">Leer toda la respuesta</button>
+              <details style="margin-top:.6rem">
+                <summary>En qué leyes se basa (<span id="r-ncitas">0</span>)</summary>
+                <ul id="r-citas"></ul>
+              </details>
+              <details>
+                <summary>Esto no es asesoría legal</summary>
+                <p style="font-size:.92rem;margin:.2rem 0 .7rem" id="r-aviso"></p>
+              </details>
+            </div>
+            <div>
+              <h4 style="margin-top:1.2rem"><label for="r-texto">Texto para su denuncia</label></h4>
+              <p class="nota" style="margin:0 0 .4rem" id="r-texto-ayuda">Es lo que nos contó más los artículos de la respuesta. Revíselo y corríjalo antes de copiarlo.</p>
+              <textarea class="campo texto-denuncia" id="r-texto" rows="7" aria-describedby="r-texto-ayuda"></textarea>
+              <button type="button" class="boton ancho sec" id="copiar-denuncia">Copiar</button>
+              <p class="nota" role="status" id="copiar-estado">Péguelo en "Descripción del problema" del 311 o de la PAOT.</p>
+              <h4 style="margin-top:1.2rem">Cómo presentar su denuncia</h4>
+              <div id="r-guias"></div>
+              <div class="util" role="group" aria-labelledby="t-util">
+                <span id="t-util">¿Le sirvió?</span>
+                <button type="button" class="chips-btn boton sec" aria-pressed="false" style="min-height:44px;padding:.3rem 1rem">Sí</button>
+                <button type="button" class="chips-btn boton sec" aria-pressed="false" style="min-height:44px;padding:.3rem 1rem">No</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+      <p class="telefono-rotulo"><span data-var="actual">respuesta real procesada en vivo</span><span data-var="estructurada">respuesta real reescrita en el formato propuesto</span></p>
+    </div>
+    <div class="rev-notas">
+      <fieldset style="border:0;padding:0;margin:0 0 1rem">
+        <legend style="font-weight:700;margin-bottom:.3rem">Respuesta real del modelo (19/11/2026) <span class="etq-var" data-var="actual">variante actual</span><span class="etq-var" data-var="estructurada">variante estructurada</span></legend>
+        <label style="display:inline-flex;gap:.35rem;align-items:center;min-height:44px;margin-right:1rem"><input type="radio" name="resp" value="bar" checked> Bar con música fuerte</label>
+        <label style="display:inline-flex;gap:.35rem;align-items:center;min-height:44px"><input type="radio" name="resp" value="obra"> Obra que cuartea paredes</label>
+        <p style="margin:.2rem 0 0"><button type="button" class="boton-texto" id="ver-crudo" aria-expanded="false" aria-controls="crudo">Ver cómo se ve hoy</button></p>
+        <div id="crudo" hidden style="max-height:260px;overflow:auto;border:1px solid var(--border);border-radius:6px;padding:.5rem;font-family:Arial,sans-serif;background:#f9f9f9;font-size:.85rem;white-space:normal"></div>
+      </fieldset>
+      <p class="antes"><strong>Hoy:</strong> la respuesta llega como HTML dentro de un <code>&lt;pre&gt;</code>, empieza con "Disclaimer legal", deja a la vista comillas escapadas y un <code>"</code> suelto, y termina siempre con el mismo párrafo: "Pasos para denunciar con un SUAC… Ignora los demás botones". Pasó en las 3 respuestas que llegaron, también en la de la obra, que habla de la PAOT.</p>
+      <div data-var="actual">
+      <h3>Qué hace el navegador con la respuesta (sin tocar el backend)</h3>
+      <ol>
+        <li><b>Limpia:</b> quita el párrafo fijo del final, el <code>"</code> suelto y las barras de las comillas escapadas.</li>
+        <li><b>Sanitiza:</b> se queda solo con <code>p</code>, <code>ul</code>, <code>ol</code>, <code>li</code>, <code>strong</code>, <code>em</code> y <code>br</code>, sin atributos. Hoy entra con <code>innerHTML</code> tal cual.</li>
+        <li><b>Primero la respuesta del modelo, como mensaje de TDV y sin título:</b> es lo que el programa contestó, no "lo que dicen las leyes".</li>
+        <li><b>Después, el texto para la denuncia y "Cómo presentar su denuncia".</b> La guía se elige por lo que dice la respuesta: si nombra a la PAOT, la de la PAOT. Si nombra a la Alcaldía, el 311 o una queja, la del 311. Con la de la obra salen las dos, con la PAOT primero. Cambiá la respuesta arriba para verlo.</li>
+        <li><b>Los pasos se abren en el lugar</b> ("Ver los pasos aquí"), sin salir de la respuesta: la persona puede ir y volver entre el texto para copiar y los pasos. El sitio oficial abre en otra pestaña.</li>
+        <li><b>Saca las citas:</b> lo que el modelo pone entre paréntesis en cursiva ("Ley LDUDF Artículo 94 Bis") pasa a la lista "En qué leyes se basa".</li>
+        <li><b>Mueve el aviso legal</b> ("Disclaimer legal" o "Descargo de responsabilidad") del primer párrafo a un plegable.</li>
+        <li><b>Arma el texto para la denuncia:</b> el relato de la persona más las citas, en un campo visible y editable antes de copiarlo. Lo arma el navegador, no el modelo: no agrega nada que la persona no haya escrito o que la respuesta no cite.</li>
+        <li><b>Acorta:</b> la respuesta se muestra recortada con "Leer toda la respuesta", para que el texto de la denuncia y los pasos queden cerca.</li>
+      </ol>
+      <p class="pendiente"><strong>Lo que no se arregla sin el backend:</strong> frases como "el contexto legal que usted ha compartido", y la elección de la vía, que depende de palabras sueltas y puede fallar si el modelo cambia de formato. La misma sigla LRA aparece como Ley de Responsabilidad Ambiental en una respuesta y como Ley de Responsabilidad Administrativa en otra. Si el formato de la respuesta cambia, la limpieza deja de funcionar sin romper nada: se muestra la respuesta completa como hoy.</p>
+      </div>
+      <div data-var="estructurada">
+      <h3>Qué cambia con la respuesta estructurada</h3>
+      <ol>
+        <li><b>El backend devuelve datos, no HTML.</b> El sitio arma las tarjetas y escapa el texto: no hay restos de formato ni HTML del modelo en la página.</li>
+        <li><b>Una tarjeta por vía</b>, con para qué sirve, qué necesita, sus citas y la guía que corresponde, elegida por el modelo y no por palabras sueltas. La primera va destacada.</li>
+        <li><b>El texto para la denuncia lo escribe el modelo</b>, en primera persona y con los artículos. Se muestra en un campo editable antes de copiar, con el aviso de revisarlo: el modelo puede agregar hechos que la persona no contó, y eso termina firmado en una denuncia.</li>
+        <li><b>Sin "Disclaimer", "Estimado ciudadano" ni "el contexto legal que usted ha compartido":</b> el aviso legal es un texto fijo del sitio y el modelo mantiene el usted del resto del sitio.</li>
+        <li><b>Citas con el nombre de la ley</b>, no la sigla. Evita que LRA sea a veces Responsabilidad Ambiental y a veces Administrativa.</li>
+      </ol>
+      <h3>Contrato propuesto</h3>
+      <pre class="json" tabindex="0">{
+  "fuera_de_alcance": false,
+  "vias": [
+    {
+      "titulo": "Denuncie el ruido en el 311 (SUAC)",
+      "para_que": "La Alcaldía atiende quejas por ...",
+      "necesitas": ["Cuenta en el 311", "La dirección del bar"],
+      "guia": "suac",          // "suac", "paot" o null
+      "citas": [{ "ley": "Ley Orgánica de Alcaldías de la CDMX",
+                  "articulo": "37, fr. II" }]
+    }
+  ],
+  "texto_denuncia": "Junto a mi domicilio opera un bar ...",
+  "status": "success"
+}</pre>
+      <p class="pendiente"><strong>Requiere cambiar el backend:</strong> el prompt (pedir JSON con este esquema y trato de usted) y la respuesta del servicio. Las tarjetas de esta variante están reescritas a mano a partir de las dos respuestas reales, sin agregar vías que el modelo no dio. El texto para la denuncia es un ejemplo de lo que se le pediría.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Fuera de alcance -->
+  <section class="rev-pantalla" id="p-fuera" aria-labelledby="t-fuera">
+    <h2 id="t-fuera">4. Fuera de alcance <small>el modelo responde, pero no tiene nada que decir</small></h2>
+    <div>
+      <div class="telefono"><div class="telefono-pantalla app">
+        <header class="app-cab" data-cab></header>
+        <div class="app-main">
+          <div class="contaste"><q>Me demandó un banco por una deuda de tarjeta de crédito, ¿qué hago?</q><a href="#p-inicio">Editar</a></div>
+          <p class="sis-etq" data-avatar>Todo Derecho Vecino</p>
+          <div class="tarjeta respuesta-modelo" id="f-cuerpo" data-var="actual"></div>
+          <div class="aviso alerta">
+            <p><b>No encontramos leyes vecinales para su caso.</b></p>
+            <p>Todo Derecho Vecino orienta sobre ruido, obras, locales y uso de la calle. Para una demanda por deuda no le podemos orientar bien.</p>
+          </div>
+          <h4>Dónde le pueden ayudar</h4>
+          <ul class="lista-enlaces">
+            <li><a href="#p-fuera"><b>[Defensoría o clínica jurídica]</b><small>Decisión pendiente: a quién derivar.</small></a></li>
+            <li><a href="#p-boletin"><b>Buscar su juicio en el Boletín Judicial</b><small>Para saber en qué juzgado está y qué se publicó.</small></a></li>
+          </ul>
+        </div>
+      </div></div>
+      <p class="telefono-rotulo"><span data-var="actual">respuesta real del 19/11, reconocida en el navegador</span><span data-var="estructurada">el backend marca fuera_de_alcance</span></p>
+    </div>
+    <div class="rev-notas">
+      <p class="antes"><strong>Hoy, validado con el backend el 19/11:</strong> con temas que no son vecinales el modelo responde normal (200) y dice que no tiene información: "la información legal proporcionada… no contiene artículos o disposiciones relacionadas con deudas de tarjetas de crédito" o, para "¿cuál es la capital de Francia?", "no se encontró información relevante". Igual termina con el párrafo fijo que manda a la guía del 311. Además deja <code>\n</code> literales a la vista y empieza con "Estimado ciudadano".</p>
+      <div data-var="actual">
+      <h3>Qué cambia (sin tocar el backend)</h3>
+      <ol>
+        <li><b>El navegador reconoce la respuesta vacía</b> por las frases que usa el modelo cuando no encuentra nada ("no se encontró información relevante", "no contiene artículos o disposiciones", "no son aplicables", "no podemos determinar"), y debajo de la respuesta agrega este aviso con adónde ir. Es frágil: si el modelo cambia de frase, se muestra la respuesta normal, con la guía del 311.</li>
+        <li>No se ofrece ninguna guía de denuncia: el párrafo fijo del 311 se corta, como en la pantalla 3.</li>
+        <li><b>Primero la respuesta del modelo</b>, limpia y sin <code>\n</code>, como mensaje de TDV. Después la estructura: el aviso y adónde ir.</li>
+        <li>La lista de palabras del inicio (deuda, divorcio, despido) sigue como aviso previo, para no hacer esperar un minuto.</li>
+        <li>Evento <code>tdv_fuera_alcance</code>.</li>
+      </ol>
+      </div>
+      <div data-var="estructurada">
+      <h3>Qué cambia con la respuesta estructurada</h3>
+      <ol>
+        <li><b>El backend marca el caso:</b> <code>"fuera_de_alcance": true</code> y <code>vias</code> vacía. El sitio muestra este aviso sin adivinar por frases.</li>
+        <li>No se ofrece ninguna guía de denuncia.</li>
+        <li>La lista de palabras del inicio sigue como aviso previo.</li>
+      </ol>
+      </div>
+      <p class="pendiente"><strong>Decisión 1:</strong> a quién derivar fuera de lo vecinal. Es la misma decisión pendiente del Boletín, y conviene tomarla juntas.</p>
+    </div>
+  </section>
+
+  <!-- 4b. Error del servidor -->
+  <section class="rev-pantalla" id="p-error" aria-labelledby="t-error">
+    <h2 id="t-error">4b. Error del servidor <small>una falla, no un tema</small></h2>
+    <div>
+      <div class="telefono"><div class="telefono-pantalla app">
+        <header class="app-cab" data-cab></header>
+        <div class="app-main">
+          <div class="contaste"><q>Me quiero divorciar y mi esposo no quiere dar la pensión de los niños.</q><a href="#p-inicio">Editar</a></div>
+          <p class="sis-etq" data-avatar>Todo Derecho Vecino</p>
+          <div class="aviso error" role="alert">
+            <p><b>No pudimos armar su respuesta.</b></p>
+            <p>Fue una falla nuestra, no de lo que escribió. Su texto sigue guardado.</p>
+            <button type="button" class="boton" style="margin-top:.5rem">Intentar de nuevo</button>
+          </div>
+          <h4>Mientras tanto, estas guías le pueden servir</h4>
+          <ul class="lista-enlaces">
+            <li><a href="#p-guia"><b>Denunciar en el 311 (SUAC)</b><small>Ruido, locales, servicios.</small></a></li>
+            <li><a href="#p-guia"><b>Denunciar en la PAOT</b><small>Obras, uso de suelo, medio ambiente.</small></a></li>
+          </ul>
+        </div>
+      </div></div>
+      <p class="telefono-rotulo">mismo mensaje con cualquier respuesta del backend</p>
+    </div>
+    <div class="rev-notas">
+      <p class="antes"><strong>Hoy, validado con el backend el 19/11:</strong> el 500 es intermitente y no depende del tema. El mismo texto del banco dio 500 en una consulta y 200 en otra. De seis consultas en paralelo, tres dieron 500, todas cerca de los 60 s (58,8 a 59,9 s), y las que respondieron tardaron de 84 a 96 s. Parece un límite de tiempo del backend cuando hay varias consultas a la vez <span class="sinverif">[hipótesis, no se vieron los logs]</span>. La persona ve "Error: HTTP status 500: An internal server error occurred.".</p>
+      <h3>Qué cambia</h3>
+      <ol>
+        <li><b>El mensaje dice lo que pasó:</b> una falla nuestra. Ya no menciona el tema, porque el 500 no tiene que ver con él.</li>
+        <li><b>Reintentar sin volver a escribir</b>, con el texto guardado.</li>
+        <li><b>Las guías del 311 y de la PAOT</b> debajo, que no dependen del backend.</li>
+        <li>Evento <code>tdv_error</code> con los segundos de espera. Una alerta personalizada de GA4 sobre ese evento avisa si Cloud Run deja de responder, como el watchdog de SociedadGPT. Los segundos van a mostrar si los errores se juntan cerca de los 60 s.</li>
+      </ol>
+      <p class="pendiente"><strong>Para el backend (fuera de esta propuesta):</strong> revisar en los logs de Cloud Run por qué falla cerca de los 60 s con consultas simultáneas, y los límites de tiempo y concurrencia del servicio y del modelo.</p>
+    </div>
+  </section>
+
+  <!-- 5. Guía -->
+  <section class="rev-pantalla" id="p-guia" aria-labelledby="t-guia">
+    <h2 id="t-guia">5. Guía paso a paso <small>una captura por pantalla</small></h2>
+    <div>
+      <div class="telefono"><div class="telefono-pantalla app">
+        <header class="app-cab" data-cab="guias"></header>
+        <div class="app-main">
+          <h3>Denunciar en el 311 (SUAC)</h3>
+          <details>
+            <summary>Antes de empezar necesita (4)</summary>
+            <ul class="necesitas">
+              <li>Un correo y un celular para crear su cuenta.</li>
+              <li>La dirección exacta del lugar.</li>
+              <li>La descripción del problema. <a href="#p-respuesta">Cópiela de su respuesta</a>.</li>
+              <li>Fotos o PDF (opcional, recomendado).</li>
+            </ul>
+          </details>
+          <div id="guia" style="margin-top:.8rem">
+            <div class="pasos-cab"><span id="guia-cuenta" aria-live="polite">Paso 1 de 7</span><span>311locatel.cdmx.gob.mx</span></div>
+            <div class="paso" id="guia-paso"></div>
+            <div class="paso-nav">
+              <button type="button" class="boton sec" id="guia-ant">Anterior</button>
+              <button type="button" class="boton" id="guia-sig">Siguiente</button>
+            </div>
+          </div>
+          <div class="fijo-abajo">
+            <a class="boton ancho sec" href="https://311locatel.cdmx.gob.mx/" target="_blank" rel="noopener">Abrir el sitio del 311 ↗</a>
+          </div>
+        </div>
+      </div></div>
+      <p class="telefono-rotulo">capturas reales de la guía actual, recortadas</p>
+    </div>
+    <div class="rev-notas">
+      <p class="antes"><strong>Hoy:</strong> la guía es un bloque que se despliega bajo un botón. Las capturas tienen <code>height="600"</code> fijo y miden hasta 1282 px de ancho: con la guía abierta la página llega a 1355 px de ancho en el celular. Son 7404 px de alto sin saber en qué paso vas. Las imágenes no tienen <code>alt</code>.</p>
+      <h3>Qué cambia</h3>
+      <ol>
+        <li>Una página por guía, con "Paso 3 de 7" y Anterior / Siguiente. Probalo.</li>
+        <li>Cada paso es una frase y una captura recortada a la parte que importa, a ancho completo y con texto alternativo.</li>
+        <li>"Antes de empezar necesita" arriba, plegado. Hoy lo que hace falta (cuenta, código por SMS) aparece a la mitad.</li>
+        <li>El enlace oficial siempre a la vista, en un botón fijo abajo.</li>
+        <li>El último paso pide el folio y lo guarda en Mis trámites.</li>
+        <li>El diagrama del plan del antro (SVG de 900 px, texto de 3,8 px en el celular) pasa a una lista numerada vertical.</li>
+      </ol>
+      <p class="pendiente">Las capturas de esta demo son las del repo, recortadas con CSS. Para el sitio conviene recortarlas de verdad y comprimirlas: hoy pesan 1,1 MB entre todas.</p>
+    </div>
+  </section>
+
+  <!-- 6. Mis trámites -->
+  <section class="rev-pantalla" id="p-tramites" aria-labelledby="t-tramites">
+    <h2 id="t-tramites">6. Mis trámites <small>el folio no se pierde</small></h2>
+    <div>
+      <div class="telefono"><div class="telefono-pantalla app">
+        <header class="app-cab" data-cab="tramites"></header>
+        <div class="app-main">
+          <h3>Mis trámites</h3>
+          <div id="lista-tramites"></div>
+          <form id="form-folio" class="tarjeta" style="margin-top:1rem">
+            <h5>Anotar un folio</h5>
+            <label class="etiqueta" for="folio-aut" style="font-weight:400;font-size:.92rem">Dónde lo presentó</label>
+            <select id="folio-aut" class="campo" style="padding:.55rem">
+              <option>311 (SUAC)</option><option>PAOT</option><option>Alcaldía</option><option>Otro</option>
+            </select>
+            <label class="etiqueta" for="folio-num" style="font-weight:400;font-size:.92rem;margin-top:.5rem">Folio</label>
+            <input id="folio-num" class="campo" autocomplete="off" value="SUAC-2026-000000">
+            <button class="boton ancho" type="submit">Guardar</button>
+            <p class="nota">Se guarda solo en este teléfono. No hace falta cuenta.</p>
+          </form>
+        </div>
+      </div></div>
+      <p class="telefono-rotulo">empieza vacía, prueba guardar un folio</p>
+    </div>
+    <div class="rev-notas">
+      <p class="antes"><strong>Hoy:</strong> las dos guías terminan con "Guarda este folio para darle seguimiento". El sitio no ofrece dónde, y la persona no tiene forma de volver al trámite desde TDV.</p>
+      <h3>Qué cambia</h3>
+      <ol>
+        <li>Vacía, explica en dos líneas qué es y cómo se llena.</li>
+        <li>Cada folio con la autoridad, la fecha y el enlace para consultarlo.</li>
+        <li>Se guarda en el navegador, como "Mis casos" del Boletín. Sin cuenta, sin servidor, sin datos personales.</li>
+        <li>Con un folio guardado, el encabezado muestra el contador en Mis trámites.</li>
+      </ol>
+      <p class="pendiente"><strong>Decisión 3:</strong> si entra en esta tanda. Es la función que hace volver. Con GA publicado se puede ver si alguien regresa.</p>
+    </div>
+  </section>
+
+  <!-- 7. Desde el Boletín -->
+  <section class="rev-pantalla" id="p-boletin" aria-labelledby="t-boletin">
+    <h2 id="t-boletin">7. Llegada desde el Boletín Judicial <small>el enlace que nadie toca</small></h2>
+    <div>
+      <div class="telefono"><div class="telefono-pantalla app">
+        <header class="app-cab" data-cab></header>
+        <div class="app-main">
+          <div id="boletin-app"></div>
+        </div>
+      </div></div>
+      <p class="telefono-rotulo">con <code>?utm_source=boletin-judicial&amp;tipo=<span id="boletin-tipo-rot">arrendamiento</span></code></p>
+    </div>
+    <div class="rev-notas">
+      <p class="antes"><strong>Hoy:</strong> el Boletín enlaza a TDV desde la ficha del expediente, la de empresa, la portada y Mis expedientes. Entre el 23 de octubre y el 18 de noviembre hubo 6 clics de 5 personas. TDV recibe a esas personas igual que a cualquiera, con "Soy un vecino afectado por un antro irregular".</p>
+      <fieldset style="border:0;padding:0;margin:0 0 1rem">
+        <legend style="font-weight:700;margin-bottom:.3rem">Tipo de juicio que manda el Boletín</legend>
+        <label style="display:inline-flex;gap:.35rem;align-items:center;min-height:44px;margin-right:1rem"><input type="radio" name="tipo-boletin" value="arrendamiento" checked> Arrendamiento (vecinal)</label>
+        <label style="display:inline-flex;gap:.35rem;align-items:center;min-height:44px"><input type="radio" name="tipo-boletin" value="deuda"> Cobro de deuda (no vecinal)</label>
+      </fieldset>
+      <h3>Qué cambia</h3>
+      <p style="margin:.2rem 0 .6rem">La lección de SociedadGPT es que la gente pregunta por lo que tiene enfrente, no por el producto. Quien llega desde el Boletín tiene su juicio en la cabeza, y TDV no lo ve. Frente al prototipo anterior cambian tres cosas:</p>
+      <ol>
+        <li><b>El juicio entra en la consulta.</b> El campo llega con "Tengo un juicio de arrendamiento." escrito y editable, así el modelo responde en ese contexto sin tocar el backend.</li>
+        <li><b>Si el tipo no es vecinal, no hay formulario.</b> Deriva directo, sin hacer esperar un minuto para un error. Queda "Es otro problema, con un vecino" plegado para quien sí lo tenga.</li>
+        <li><b>"Volver a su expediente"</b> siempre arriba. La persona vino a mitad de una tarea en el Boletín, y en SociedadGPT la conversación seguía a la gente entre páginas.</li>
+        <li>Evento <code>tdv_desde_boletin</code> con el tipo, para saber si los clics desde el Boletín terminan en una consulta.</li>
+        <li>Del lado del Boletín, el rediseño ya propone destacar TDV solo en los tipos de juicio que cruzan con lo vecinal. Las dos propuestas se complementan.</li>
+      </ol>
+      <p class="pendiente">Requiere que el Boletín mande el tipo de juicio en el enlace y acordar la lista de tipos vecinales con el equipo de TDV.</p>
+    </div>
+  </section>
+
+  <!-- 8. Privacidad -->
+  <section class="rev-pantalla" id="p-privacidad" aria-labelledby="t-privacidad">
+    <h2 id="t-privacidad">8. Privacidad <small>aviso simplificado y política completa</small></h2>
+    <div>
+      <div class="telefono"><div class="telefono-pantalla app">
+        <header class="app-cab" data-cab></header>
+        <div class="app-main">
+          <h3>Aviso de privacidad</h3>
+          <ul class="necesitas">
+            <li>Lo que escribe se manda a un servicio de Bandatos en <b>Google Cloud Run</b> (Estados Unidos), donde un modelo de inteligencia artificial lo procesa para armar la respuesta.</li>
+            <li>No hace falta su nombre, su teléfono ni su dirección. Si los escribe, viajan con la consulta.</li>
+            <li>Guardamos lo que escribe, la respuesta y la fecha en un <b>registro de envíos</b>, sin su IP, para revisar si las respuestas sirven y mejorarlas. <b>[Dónde y por cuánto tiempo.]</b></li>
+            <li><b>Google Analytics</b> cuenta visitas y consultas, pero <b>no recibe el texto</b> de su consulta.</li>
+            <li>Mis trámites se guarda solo en su teléfono.</li>
+          </ul>
+          <p style="font-size:.93rem">Para pedir acceso, corrección o borrado: <a href="mailto:cdmx.bandatos@gmail.com">cdmx.bandatos@gmail.com</a>. <a href="#politica-completa">Política de privacidad completa</a></p>
+          <p style="font-size:.93rem">Cómo se arma la respuesta y qué límites tiene: <a href="#p-como">Cómo funciona</a></p>
+          <section class="politica" id="politica-completa" aria-labelledby="t-pol" style="margin-top:2rem;border-top:2px solid var(--marino);padding-top:.6rem">
+            <h3 id="t-pol">Política de privacidad y cookies</h3>
+            <h4>1. Responsable</h4>
+            <p>Bandatos, como parte del proyecto Todo Derecho Vecino. Correo para temas de datos personales: <a href="mailto:cdmx.bandatos@gmail.com">cdmx.bandatos@gmail.com</a>.</p>
+            <h4>2. Qué hace Todo Derecho Vecino</h4>
+            <p>Es una herramienta de orientación para personas con un problema vecinal en la Ciudad de México: ruido, obras, locales sin permiso, uso de la calle. Usted escribe su problema y un programa busca en leyes de la Ciudad de México y arma una respuesta con las vías que tiene y los artículos en los que se basa. También tiene guías paso a paso para denunciar en el 311 (SUAC) y en la PAOT.</p>
+            <p>La respuesta la redacta un modelo de lenguaje (inteligencia artificial). Es orientación general, no asesoría legal para su caso, y puede equivocarse.</p>
+            <h4>3. Datos de quienes usan el sitio</h4>
+            <ul>
+              <li><b>Lo que escribe en la consulta:</b> se manda a un servicio de Bandatos en Google Cloud Run para armar la respuesta. <b>No hace falta que escriba su nombre, su teléfono ni su dirección</b>, ni los de otras personas. Si los escribe, viajan con la consulta.</li>
+              <li><b>Registro de envíos:</b> guardamos el texto de cada consulta, la respuesta, la fecha y hora, la página desde la que llegó y cuánto tardó, sin su dirección IP. Sirve para revisar si las respuestas son correctas y mejorar la herramienta. <b>[Dónde se guarda.]</b></li>
+              <li><b>Registros técnicos:</b> Google Cloud Run registra cada consulta al servicio con la fecha y hora, el resultado y datos de la conexión. <b>[Confirmar si incluye la dirección IP y el texto.]</b></li>
+              <li><b>Analítica:</b> Google Analytics 4, a través de Google Tag Manager, registra las páginas que visita, su tipo de dispositivo, su ciudad aproximada y cuándo envía una consulta, si llegó la respuesta y cuánto tardó. <b>No manda el texto de su consulta.</b> Puede bloquearlo en su navegador y el sitio funciona igual.</li>
+              <li><b>Mis trámites:</b> los folios que anota se guardan solo en su navegador. No pedimos cuenta ni correo.</li>
+            </ul>
+            <p>El sitio no muestra publicidad. No recabamos a sabiendas datos de menores de edad.</p>
+            <h4>4. Proveedores</h4>
+            <ul>
+              <li><b>Google Cloud Run:</b> servidor donde corre el programa que arma las respuestas, en la región us-central1 de Google Cloud, en Estados Unidos.</li>
+              <li><b>Google Analytics 4 y Google Tag Manager:</b> estadísticas de uso. Es la misma medición del resto de bandatos.org.</li>
+              <li><b>GitHub Pages:</b> aloja las páginas del sitio.</li>
+              <li><b>[Servicio del registro de envíos]:</b> guarda el registro de envíos.</li>
+            </ul>
+            <h4>5. Cookies y almacenamiento local</h4>
+            <div class="tabla-scroll" tabindex="0" role="region" aria-label="Cookies y almacenamiento local">
+              <table>
+                <thead><tr><th scope="col">Nombre</th><th scope="col">Proveedor</th><th scope="col">Finalidad</th><th scope="col">Duración</th></tr></thead>
+                <tbody>
+                  <tr><td><code>_ga</code>, <code>_ga_MDSF2GN2ME</code></td><td>Google Analytics 4</td><td>Estadísticas de uso</td><td>400 días (unos 13 meses)</td></tr>
+                  <tr><td><code>tdv-tramites</code> (almacenamiento local)</td><td>Este sitio</td><td>Su lista de Mis trámites</td><td>Hasta que la borres</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>No hay cookies de publicidad. Puede borrar todo esto desde la configuración de su navegador. Si borra los datos del sitio, pierde su lista de Mis trámites.</p>
+            <h4>6. Conservación</h4>
+            <ul>
+              <li>Registro de envíos: <b>[plazo]</b>.</li>
+              <li>Registros técnicos de Cloud Run: <b>[plazo]</b>.</li>
+              <li>Analítica: el plazo configurado en Google Analytics para la propiedad de bandatos.org.</li>
+            </ul>
+            <h4>7. Sus derechos</h4>
+            <p>Puede pedir acceso, rectificación, cancelación u oposición (derechos ARCO) sobre sus datos escribiendo a <a href="mailto:cdmx.bandatos@gmail.com">cdmx.bandatos@gmail.com</a>. Incluye:</p>
+            <ol>
+              <li>Su nombre y un medio para responderle.</li>
+              <li>Una identificación. Puede tapar todo menos el nombre y la foto.</li>
+              <li>La fecha y hora aproximadas de su consulta.</li>
+              <li>Qué pide: acceder, corregir, borrar u oponerte.</li>
+            </ol>
+            <p>Le respondemos en un plazo máximo de 20 días hábiles. Si procede, lo aplicamos en los 15 días hábiles siguientes. Es gratis (arts. 31 y 34 de la <a href="https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf">Ley Federal de Protección de Datos Personales en Posesión de los Particulares</a>).</p>
+            <p>Si no está de acuerdo con nuestra respuesta, puede iniciar un procedimiento de protección de derechos ante la Secretaría Anticorrupción y Buen Gobierno, que es la autoridad de esa ley.</p>
+            <h4>8. Contacto</h4>
+            <p>Para cualquier duda sobre esta política, escriba a <a href="mailto:cdmx.bandatos@gmail.com">cdmx.bandatos@gmail.com</a>.</p>
+            <p class="nota">Última revisión: [fecha de publicación]</p>
+          </section>
+        </div>
+      </div></div>
+      <p class="telefono-rotulo">la simplificada arriba y la completa debajo</p>
+    </div>
+    <div class="rev-notas">
+      <p class="antes"><strong>Hoy:</strong> no hay aviso de privacidad ni advertencia. La persona describe su problema, que puede llevar su domicilio o el de su vecino, y eso va a Cloud Run sin que el sitio lo diga. Tampoco dice que la respuesta la escribe una IA.</p>
+      <h3>Qué cambia</h3>
+      <ol>
+        <li>Aviso simplificado arriba y, en la misma página, la política completa (fuente: <code>docs/politica-datos-personales-2026-11.md</code>), con la misma estructura y el mismo responsable que la del Boletín. El enlace "Política de privacidad completa" baja hasta ella.</li>
+        <li><b>Registro de envíos</b> declarado en la simplificada y en la sección 3: guarda el texto, la respuesta y la fecha, sin IP. Ver "Registro de envíos" en Criterios.</li>
+        <li>Proveedores con nombre: Google Cloud Run (región us-central1, según la URL del servicio), Google Analytics 4 con Tag Manager y GitHub Pages.</li>
+        <li>La cookie es <code>_ga_MDSF2GN2ME</code>: el contenedor <code>GTM-W8CN86NZ</code> manda a la propiedad de bandatos.org, no a la del Boletín (<code>_ga_C5TLEW76Y3</code>).</li>
+        <li>Solo privacidad. "Cómo funciona" pasa a su propia página (pantalla 9), enlazada desde acá. El aviso mantiene una frase sobre el modelo de IA porque es parte de cómo se trata el texto.</li>
+      </ol>
+      <p class="pendiente"><strong>Falta para publicar:</strong> los corchetes en negrita de la política. Si el backend llama a la API de un modelo externo además de Cloud Run (si es así, va como proveedor), si guarda las consultas y por cuánto tiempo, y si los registros de Cloud Run guardan la IP. Una consulta puede traer datos de terceros o de salud: revisar con una persona abogada si hace falta consentimiento antes de enviar.</p>
+    </div>
+  </section>
+
+  <!-- 9. Cómo funciona -->
+  <section class="rev-pantalla" id="p-como" aria-labelledby="t-como">
+    <h2 id="t-como">9. Cómo funciona <small>el método, con la privacidad en corto</small></h2>
+    <div>
+      <div class="telefono"><div class="telefono-pantalla app">
+        <header class="app-cab" data-cab="como"></header>
+        <div class="app-main">
+          <h3>Cómo funciona</h3>
+          <p style="font-size:.93rem">Usted cuenta su problema. Un programa busca en leyes de la Ciudad de México los artículos que se relacionan, y un modelo de lenguaje (inteligencia artificial) redacta la respuesta citándolos. El sitio la ordena y le muestra cómo presentar la denuncia.</p>
+          <h4>Qué no hace</h4>
+          <ul class="necesitas no-hace">
+            <li>No presenta la denuncia por usted. Eso se hace en el 311, la PAOT o la Alcaldía.</li>
+            <li>No es asesoría legal para su caso. Para eso, consulte a una persona abogada.</li>
+            <li>No conoce su caso ni su juicio, solo lo que usted escribe.</li>
+            <li>Puede equivocarse o dejar fuera una vía.</li>
+            <li>Fuera de los problemas vecinales no tiene leyes para orientarle.</li>
+          </ul>
+          <details>
+            <summary>Leyes que aparecieron en las respuestas</summary>
+            <ul>
+              <li>Ley Orgánica de Alcaldías de la CDMX</li>
+              <li>Ley de Desarrollo Urbano del Distrito Federal</li>
+              <li>Ley de Responsabilidad Ambiental de la CDMX</li>
+              <li>Ley Ambiental de la CDMX</li>
+              <li>Ley de Cultura Cívica de la CDMX</li>
+            </ul>
+          </details>
+          <div class="aviso info" style="margin-top:1.2rem">
+            <p><b>Su privacidad, en corto</b></p>
+            <ul style="margin:.3rem 0;padding-left:1.2rem;font-size:.92rem">
+              <li>Su texto se procesa en Google Cloud Run para armar la respuesta.</li>
+              <li>Guardamos la consulta y la respuesta, sin su IP, para mejorar la herramienta.</li>
+              <li>Google Analytics cuenta visitas, pero no recibe lo que escribe.</li>
+            </ul>
+            <p><a href="#p-privacidad">Aviso de privacidad completo</a></p>
+          </div>
+        </div>
+      </div></div>
+      <p class="telefono-rotulo">página propia, enlazada desde el pie y desde la respuesta</p>
+    </div>
+    <div class="rev-notas">
+      <p class="antes"><strong>Hoy:</strong> el sitio no dice que la respuesta la escribe una IA, qué leyes consulta ni para qué no sirve.</p>
+      <h3>Qué cambia</h3>
+      <ol>
+        <li><b>Página propia</b>, separada del aviso de privacidad, como en el Boletín (privacidad y metodología van aparte). El aviso es un documento legal con contenido definido por la ley, y esto explica el método.</li>
+        <li><b>Qué no hace</b>, en una lista: no presenta la denuncia, no es asesoría, no conoce su caso, puede equivocarse y no sirve fuera de lo vecinal.</li>
+        <li><b>Resumen de privacidad</b> de tres líneas, con enlace al aviso completo.</li>
+        <li>La lista de leyes sale de las respuestas de prueba, no de la base del RAG. La Ley de Cultura Cívica apareció como "LCCCDMX" en las pruebas del 19/11.</li>
+        <li>Se enlaza desde el pie, desde el menú en escritorio y desde "Esto no es asesoría legal" en la respuesta.</li>
+      </ol>
+      <p class="pendiente">La lista completa de leyes cargadas hay que pedirla a quien armó el backend.</p>
+    </div>
+  </section>
+
+  <section class="rev-pantalla" id="criterios" aria-labelledby="t-criterios" style="grid-template-columns:1fr">
+    <h2 id="t-criterios">Criterios aplicados</h2>
+    <div class="rev-notas">
+      <h3>Heurísticas de Nielsen (problemas de hoy que ataca la propuesta)</h3>
+      <table class="rev-tabla">
+        <caption class="visualmente-oculto">Heurística, problema actual, severidad y pantalla donde se resuelve</caption>
+        <thead><tr><th scope="col">Heurística</th><th scope="col">Hoy</th><th scope="col">Severidad</th><th scope="col">Dónde</th></tr></thead>
+        <tbody>
+          <tr><td>1. Visibilidad del estado</td><td>Casi un minuto con "Processing your text..." fijo</td><td>Mayor</td><td>2</td></tr>
+          <tr><td>9. Recuperarse de errores</td><td>Error 500 intermitente, con código técnico y en inglés, sin reintento</td><td>Mayor</td><td>4b</td></tr>
+          <tr><td>7. Flexibilidad y eficiencia</td><td>La respuesta no lleva a la guía que corresponde ni se puede copiar</td><td>Mayor</td><td>3</td></tr>
+          <tr><td>8. Estético y minimalista</td><td>Logo, título e instrucción a 26 px antes del campo, botones de 32 px</td><td>Mayor</td><td>1</td></tr>
+          <tr><td>4. Consistencia</td><td>Tú en el sitio, usted en la respuesta, "Disclaimer" en inglés</td><td>Menor</td><td>3</td></tr>
+          <tr><td>2. Correspondencia con el mundo real</td><td>"Ignora los demás botones", "contexto legal que usted ha compartido"</td><td>Menor</td><td>3</td></tr>
+          <tr><td>6. Reconocer mejor que recordar</td><td>Guía de 7404 px sin saber en qué paso vas, el folio queda a cargo de la persona</td><td>Mayor</td><td>5, 6</td></tr>
+          <tr><td>10. Ayuda</td><td>No dice para qué problemas sirve ni para cuáles no</td><td>Mayor</td><td>1, 4</td></tr>
+        </tbody>
+      </table>
+      <h3 style="margin-top:1rem">Arquitectura de información</h3>
+      <ul>
+        <li>Un recorrido principal: contar el problema, saber qué vía tiene, hacer la denuncia, guardar el folio. Navegación de dos accesos (Guías, Mis trámites) más el inicio.</li>
+        <li>URLs propuestas: <code>/</code>, <code>/respuesta</code>, <code>/guias/311</code>, <code>/guias/paot</code>, <code>/guias/local-sin-permiso</code>, <code>/mis-tramites</code>, <code>/privacidad</code>. Hoy todo vive en <code>/</code> y las guías no se pueden enlazar.</li>
+        <li>Tres breakpoints, como el Boletín: menos de 600 px (una columna), 600 a 999 (vías en dos columnas) y 1000 o más (respuesta y acciones en dos columnas, guía con la captura al costado). Con container queries, así cada marco se comporta como la pantalla real.</li>
+      </ul>
+      <h3>Accesibilidad (WCAG 2.1 AA)</h3>
+      <ul>
+        <li>Etiquetas visibles en los campos, objetivos táctiles de al menos 44 px, foco visible, <code>role="status"</code> para la espera y la copia, <code>aria-pressed</code> en "¿Le sirvió?", texto alternativo en cada captura.</li>
+        <li>Hoy: campo sin etiqueta, imágenes y logo sin <code>alt</code>, tres botones con el mismo <code>id</code>, un <code>&lt;head&gt;</code> y un <code>&lt;body&gt;</code> anidados dentro de un <code>div</code> con estilos que pisan toda la página.</li>
+        <li>Pendiente: probar el recorrido con TalkBack en un teléfono.</li>
+      </ul>
+      <h3>Seguridad</h3>
+      <ul>
+        <li>Hoy la respuesta del modelo entra con <code>innerHTML</code> sin sanitizar. La propuesta la pasa por una lista de etiquetas permitidas sin atributos (pantalla 3), sin librerías ni cambios en el backend.</li>
+        <li>El sitio se sirve también por HTTP (<code>https_enforced: false</code> en GitHub Pages). Activarlo es un clic.</li>
+      </ul>
+      <h3>Registro de envíos</h3>
+      <ul>
+        <li><b>Para qué:</b> leer qué escribe la gente y qué le respondió el modelo. Es lo que en SociedadGPT permitió ver qué preguntaban y armar los aprendizajes. GA cuenta, pero no dice qué se preguntó.</li>
+        <li><b>Qué guarda:</b> fecha y hora, texto enviado, respuesta (HTML del modelo o JSON en la variante estructurada), segundos de espera, resultado (respuesta, error o abandono), página de origen y <code>utm_source</code>, y la respuesta a "¿Le sirvió?". Sin IP ni identificadores del navegador.</li>
+        <li><b>Dónde, sin tocar el backend:</b> el navegador manda un segundo POST a un Apps Script de Google que escribe una fila en una hoja de cálculo de Bandatos. Es lo más simple y queda en una cuenta del equipo. Con <code>navigator.sendBeacon</code> también registra los abandonos.</li>
+        <li><b>Dónde, tocando el backend:</b> que el servicio de Cloud Run guarde cada consulta y su respuesta. Es más completo (registra aunque el navegador falle) y no suma un proveedor. Puede que ya lo haga en sus logs <span class="sinverif">[sin verificar]</span>.</li>
+        <li>Lo lee el equipo una vez por semana para revisar respuestas equivocadas y temas que faltan. La política lo declara (sección 3) y el plazo de conservación es un pendiente.</li>
+      </ul>
+      <h3>Medición (GTM y GA4, propiedad de bandatos.org)</h3>
+      <table class="rev-tabla">
+        <caption class="visualmente-oculto">Eventos de medición, cuándo se mandan y si ya están en el código</caption>
+        <thead><tr><th scope="col">Evento</th><th scope="col">Cuándo</th><th scope="col">Estado</th></tr></thead>
+        <tbody>
+          <tr><td><code>tdv_consulta</code></td><td>Al enviar una consulta</td><td>En <code>script.js</code>, sin publicar</td></tr>
+          <tr><td><code>tdv_respuesta</code> + <code>tdv_segundos</code></td><td>Al llegar la respuesta</td><td>En <code>script.js</code>, sin publicar</td></tr>
+          <tr><td><code>tdv_error</code> + <code>tdv_segundos</code></td><td>Si el servidor falla</td><td>En <code>script.js</code>, sin publicar</td></tr>
+          <tr><td><code>tdv_guia</code> + guía</td><td>Al abrir una guía desde la respuesta</td><td>Con el rediseño</td></tr>
+          <tr><td><code>tdv_copiar</code></td><td>Al copiar el texto para la denuncia</td><td>Con el rediseño</td></tr>
+          <tr><td><code>tdv_util</code> + sí o no</td><td>Al responder "¿Le sirvió?"</td><td>Con el rediseño</td></tr>
+          <tr><td><code>tdv_fuera_alcance</code></td><td>Cuando aparece el aviso de tema no vecinal</td><td>Con el rediseño</td></tr>
+          <tr><td><code>tdv_respuesta_vista</code></td><td>Cuando la respuesta se muestra con la pestaña visible</td><td>Con el rediseño</td></tr>
+          <tr><td><code>tdv_abandono</code> + <code>tdv_segundos</code></td><td>Si la persona se va durante la espera</td><td>Con el rediseño</td></tr>
+          <tr><td><code>tdv_texto_corto</code> + enviado o completado</td><td>Cuando aparece "Cuéntenos un poco más"</td><td>Con el rediseño</td></tr>
+          <tr><td><code>tdv_desde_boletin</code> + tipo</td><td>Al llegar con <code>utm_source=boletin-judicial</code></td><td>Con el rediseño</td></tr>
+        </tbody>
+      </table>
+      <ul style="margin-top:.6rem">
+        <li>Ningún evento de GA lleva el texto de la consulta. El texto va solo al registro de envíos.</li>
+        <li>En GTM hace falta una etiqueta de evento GA4 por evento (o una sola con <code>{{Event}}</code> como nombre y un activador de evento personalizado <code>^tdv_</code> con expresión regular), y registrar <code>tdv_segundos</code> como dimensión o métrica personalizada.</li>
+        <li>TDV se separa en los informes filtrando por la ruta <code>/todo-derecho-vecino/</code>.</li>
+        <li>Las tres métricas que importan: consultas sobre visitas, respuestas sobre consultas (abandono y errores) y guías abiertas o textos copiados sobre respuestas.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  // ── Encabezado de la app en cada pantalla ──
+  var LOGO_SRC = '../images/tdv_logo.jpeg';
+  var tramites = [];
+  function pintarCabeceras() {
+    document.querySelectorAll('[data-cab]').forEach(function (cab) {
+      var actual = cab.getAttribute('data-cab');
+      var n = tramites.length;
+      cab.innerHTML =
+        '<a class="app-marca" href="#p-inicio"><img src="' + LOGO_SRC + '" alt=""><span>Todo Derecho Vecino</span></a>' +
+        '<nav class="app-nav" aria-label="Principal">' +
+          '<a class="solo-ancho" href="#p-como"' + (actual === 'como' ? ' aria-current="page"' : '') + '>Cómo funciona</a>' +
+          '<a href="#p-guia"' + (actual === 'guias' ? ' aria-current="page"' : '') + '>Guías</a>' +
+          '<a href="#p-tramites"' + (actual === 'tramites' ? ' aria-current="page"' : '') + '>Mis trámites' +
+            (n ? ' <span class="contador">' + n + '</span>' : '') + '</a>' +
+        '</nav>';
+    });
+  }
+  pintarCabeceras();
+  document.querySelectorAll('[data-avatar]').forEach(function (e) { var i = document.createElement('img'); i.src = LOGO_SRC; i.alt = ''; e.insertBefore(i, e.firstChild); });
+
+  // ── Ventana del navegador en cada marco: título de la pestaña y URL ──
+  var VENTANAS = {
+    'p-inicio': ['Todo Derecho Vecino', '/todo-derecho-vecino/'],
+    'p-espera': ['Su consulta · Todo Derecho Vecino', '/todo-derecho-vecino/consulta'],
+    'p-respuesta': ['Su consulta · Todo Derecho Vecino', '/todo-derecho-vecino/consulta'],
+    'p-fuera': ['Su consulta · Todo Derecho Vecino', '/todo-derecho-vecino/consulta'],
+    'p-error': ['Su consulta · Todo Derecho Vecino', '/todo-derecho-vecino/consulta'],
+    'p-guia': ['Denunciar en el 311 · Todo Derecho Vecino', '/todo-derecho-vecino/guias/311'],
+    'p-tramites': ['Mis trámites · Todo Derecho Vecino', '/todo-derecho-vecino/mis-tramites'],
+    'p-boletin': ['Todo Derecho Vecino', '/todo-derecho-vecino/?utm_source=boletin-judicial&tipo=arrendamiento'],
+    'p-privacidad': ['Aviso de privacidad · Todo Derecho Vecino', '/todo-derecho-vecino/privacidad'],
+    'p-como': ['Cómo funciona · Todo Derecho Vecino', '/todo-derecho-vecino/como-funciona']
+  };
+  document.querySelectorAll('.rev-pantalla').forEach(function (sec) {
+    var t = sec.querySelector('.telefono'), v = VENTANAS[sec.id];
+    if (!t || !v) return;
+    var nav = document.createElement('div');
+    nav.className = 'nav-barra';
+    nav.setAttribute('aria-hidden', 'true');
+    nav.innerHTML = '<div class="nav-pestana"><img src="' + LOGO_SRC + '" alt=""><span class="nav-titulo"></span></div>' +
+      '<div class="nav-url">🔒 <span><b>bandatos.org</b>' + v[1].replace(/&/g, '&amp;') + '</span></div>';
+    nav.querySelector('.nav-titulo').textContent = v[0];
+    t.insertBefore(nav, t.firstChild);
+  });
+  function tituloPestana(id, texto, nuevo) {
+    var el = document.querySelector('#' + id + ' .nav-titulo');
+    if (!el) return;
+    el.textContent = texto || VENTANAS[id][0];
+    el.classList.toggle('nuevo', !!nuevo);
+  }
+
+  // ── Ejemplos que llenan el campo ──
+  var campo = document.getElementById('q-inicio');
+  document.querySelectorAll('[data-ejemplo]').forEach(function (b) {
+    b.addEventListener('click', function () { campo.value = b.getAttribute('data-ejemplo'); campo.focus(); });
+  });
+
+  // ── Conversación: mensajes del sistema con estructura de chat ──
+  var chat = document.getElementById('chat');
+  var composer = document.getElementById('composer');
+  var compCampo = document.getElementById('composer-campo');
+  var timers = [], textoConsulta = '', estadoChat = 'libre';
+  function sonar() {
+    try {
+      var ac = new (window.AudioContext || window.webkitAudioContext)(), o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(660, ac.currentTime); o.frequency.setValueAtTime(880, ac.currentTime + .09);
+      g.gain.setValueAtTime(.06, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .25);
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .26);
+    } catch (err) {}
+  }
+  document.getElementById('probar-sonido').addEventListener('click', sonar);
+  function msgUsuario(t) {
+    var d = document.createElement('div'); d.className = 'msg usuario'; d.textContent = t; chat.appendChild(d); bajar(); return d;
+  }
+  function msgSistema(html) {
+    var f = document.createElement('div'); f.className = 'sis-fila';
+    f.innerHTML = '<img src="' + LOGO_SRC + '" alt=""><div class="msg sistema">' + html + '</div>';
+    chat.appendChild(f); bajar(); return f.querySelector('.msg');
+  }
+  function bajar() { var c = chat.closest('.telefono-pantalla'); c.scrollTop = c.scrollHeight; }
+  function bloquear(si, ph) { compCampo.disabled = si; composer.querySelector('button').disabled = si; compCampo.placeholder = ph || 'Escriba aquí…'; }
+  function limpiar() { timers.forEach(clearTimeout); timers = []; chat.innerHTML = ''; tituloPestana('p-espera'); }
+  function iniciarChat(t) {
+    limpiar();
+    textoConsulta = t;
+    msgUsuario(t);
+    if (t.split(/\s+/).filter(Boolean).length < 8) {
+      estadoChat = 'detalle';
+      var m = msgSistema('<p><b>Cuéntenos un poco más:</b> qué pasa, dónde y desde cuándo. Con más detalle la respuesta es mejor.</p><div class="acciones"><button type="button" class="boton sec">Enviar así</button></div>');
+      m.querySelector('button').addEventListener('click', function () { this.disabled = true; esperar(); });
+      bloquear(false, 'Agregue más detalle…');
+      return;
+    }
+    esperar();
+  }
+  composer.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var t = compCampo.value.trim();
+    if (!t) return;
+    compCampo.value = '';
+    if (estadoChat === 'detalle') { msgUsuario(t); textoConsulta += ' ' + t; esperar(); }
+    else iniciarChat(t);
+  });
+  var PASOS_ESPERA = [[0, 'Leyendo su problema'], [3, 'Buscando en las leyes de la CDMX'], [7, 'Armando su ruta'], [10, 'Ya casi'], [12, 'Listo']];
+  function esperar() {
+    estadoChat = 'esperando';
+    bloquear(true, 'Esperando la respuesta…');
+    var m = msgSistema('<p class="estado-espera" role="status" aria-live="polite">Leyendo su problema</p><div class="progreso" aria-hidden="true"><div></div></div><p class="nota" style="margin:0">Suele tardar cerca de un minuto, a veces dos. Los pasos son aproximados.</p><div class="acciones"><button type="button" class="boton-texto">Cancelar</button></div>');
+    var barra = m.querySelector('.progreso div'), est = m.querySelector('.estado-espera');
+    m.querySelector('button').addEventListener('click', function () {
+      timers.forEach(clearTimeout); timers = [];
+      this.parentNode.remove(); est.textContent = 'Cancelada';
+      msgSistema('<p>Cancelamos la consulta. Puede escribirla de nuevo abajo.</p>');
+      estadoChat = 'libre'; bloquear(false); compCampo.value = textoConsulta;
+    });
+    timers.push(setTimeout(function () {
+      msgSistema('<p><b>Mientras tanto, prepare esto.</b> Le va a servir para cualquier denuncia:</p><ul class="necesitas"><li><b>Fotos o videos con fecha</b> de lo que pasa.</li><li><b>La dirección exacta</b> del lugar, con entre qué calles está.</li><li><b>Una bitácora:</b> anote día, hora y qué pasó cada vez.</li><li>Si hay más personas afectadas, sus nombres y si quieren firmar con usted.</li></ul>');
+    }, 1800));
+    PASOS_ESPERA.forEach(function (x) {
+      timers.push(setTimeout(function () {
+        est.textContent = x[1];
+        barra.style.width = Math.round(x[0] / 12 * 100) + '%';
+        if (x[0] === 12) respuestaLista();
+      }, x[0] * 1000 + 30));
+    });
+  }
+  function respuestaLista() {
+    estadoChat = 'libre';
+    var m = msgSistema('<p><b>Su respuesta está lista.</b></p><div class="acciones"><a class="boton" href="#p-respuesta">Ver la respuesta</a></div>');
+    m.querySelector('a').addEventListener('click', function () { tituloPestana('p-espera'); });
+    tituloPestana('p-espera', '(1) ' + VENTANAS['p-espera'][0], true);
+    if (navigator.vibrate) navigator.vibrate(150);
+    if (navigator.userActivation && navigator.userActivation.hasBeenActive) sonar();
+    bloquear(false, 'Escriba otra consulta…');
+  }
+  var LARGO = 'Junto a mi casa abrieron un bar que pone música muy fuerte hasta las 3 de la mañana todos los fines de semana.';
+  document.querySelectorAll('[data-probar]').forEach(function (b) {
+    b.addEventListener('click', function () { iniciarChat(b.getAttribute('data-probar') === 'corto' ? 'ruido' : LARGO); });
+  });
+  document.querySelector('.form-consulta').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var t = campo.value.trim() || LARGO;
+    location.hash = 'p-espera';
+    iniciarChat(t);
+  });
+  if ('IntersectionObserver' in window) {
+    var visto = false;
+    new IntersectionObserver(function (es) {
+      if (es[0].isIntersecting && !visto && !chat.children.length) { visto = true; iniciarChat(LARGO); }
+    }, { threshold: .5 }).observe(document.getElementById('p-espera'));
+  } else { iniciarChat(LARGO); }
+
+  // ── Respuesta: respuestas reales del backend, procesadas en el navegador ──
+  var RESP = {"bar": {"texto": "Junto a mi casa abrieron un bar que pone música muy fuerte hasta las 3 de la mañana todos los fines de semana. ¿Qué puedo hacer?", "html": "<div><p><strong>Disclaimer legal:<\/strong> La información proporcionada a continuación se basa estrictamente en el contexto legal que usted ha compartido. No constituye asesoramiento legal exhaustivo y se recomienda buscar orientación profesional para su caso específico.<\/p><p>Entiendo su queja sobre el bar ruidoso. Con base en la información legal proporcionada, existen algunas vías que podría explorar a través de la Alcaldía de su demarcación territorial:<\/p><ul><li><p><strong>Presentar una queja por infracciones cívicas:<\/strong> La persona titular de la Alcaldía tiene la atribución de \\\"Presentar quejas por infracciones cívicas y afectaciones al desarrollo urbano, y dar seguimiento al procedimiento hasta la ejecución de la sanción\\\" (<em>Ley LOACDMX Artículo 37, fracción II<\/em>). Un bar que genera ruido excesivo hasta altas horas de la madrugada podría considerarse una infracción cívica.<\/p><\/li><li><p><strong>Solicitar acciones de conciliación vecinal:<\/strong> La Alcaldía también tiene la facultad de \\\"Realizar acciones de conciliación en conflictos vecinales que permitan a las y los ciudadanos dirimir sus conflictos de manera pacífica y la promoción de medios alternos de solución de controversias\\\" (<em>Ley LOACDMX Artículo 37, fracción III<\/em>). Esta opción podría ser útil para buscar una solución pacífica al conflicto con el bar.<\/p><\/li><li><p><strong>Buscar asesoría jurídica gratuita:<\/strong> Las Alcaldías deben \\\"Prestar asesoría jurídica gratuita en materia civil, penal, administrativa y del trabajo\\\" (<em>Ley LOACDMX Artículo 37, fracción I<\/em>). Podría acercarse a la Alcaldía para recibir orientación sobre cómo proceder con su queja.<\/p><\/li><\/ul><p>Le sugiero acercarse a la Alcaldía de su zona para explorar estas opciones y recibir la orientación específica para su situación.<\/p><\/div>\" <br> Dependiendo el fundamento legal citado arriba, el próximo paso podría ser presentar tu denuncia. Abajo encontrarás una guía del proceso en el botón <strong>Pasos para denunciar con un SUAC<\/strong>. Haz clic en dicho botón y lee las instrucciones abajo. Ignora los demás botones."}, "obra": {"texto": "Mi vecino está construyendo un tercer piso y se están cuarteando las paredes de mi casa.", "html": "<p><b>Descargo de responsabilidad legal:<\/b> La información proporcionada a continuación se basa estrictamente en el contexto legal suministrado y no constituye asesoramiento legal. Para una evaluación completa y acciones legales específicas, se recomienda consultar a un profesional del derecho.<\/p><br/><ul><li>Su queja sobre las paredes cuarteadas de su casa debido a la construcción de un tercer piso por parte de su vecino podría tener fundamento legal.<\/li><br/><li>La Ley de Desarrollo Urbano del Distrito Federal (LDUDF) establece un procedimiento de <b>&quot;Publicitación Vecinal&quot;<\/b> para obras de construcción, ampliación o modificación. Este procedimiento tiene como objetivo <b>&quot;prevenir conflictos o afectaciones en el entorno urbano&quot;<\/b> (Ley LDUDF Artículo 94 Bis).<\/li><br/><li>Si su vecino está realizando una ampliación (como la construcción de un tercer piso), es un requisito indispensable que haya agotado el procedimiento de Publicitación Vecinal antes de obtener permisos o licencias (Ley LDUDF Artículo 94 Bis y 94 Ter).<\/li><br/><li>Usted, como ciudadano vecino con interés legítimo, tiene derecho a <b>&quot;manifestar su inconformidad&quot;<\/b> ante la Delegación (Alcaldía) correspondiente si considera que la obra está causando <b>&quot;afectaciones patrimoniales&quot;<\/b> (daños a su propiedad) o <b>&quot;presuntas irregularidades&quot;<\/b> (Ley LDUDF Artículo 94 Quater, VI y VII).<\/li><br/><li>Esta manifestación de inconformidad debe presentarse por escrito, acreditando su interés legítimo y fundando los motivos de su queja en el nexo causal entre la obra y el patrimonio afectado (Ley LDUDF Artículo 94 Quater, IX).<\/li><br/><li>Si su manifestación de inconformidad se considera fundada y el proyecto no cumple con las disposiciones legales aplicables, no procederá la entrega de la Constancia de Publicitación Vecinal, y el proyecto deberá ajustarse a la normatividad (Ley LDUDF Artículo 94 Quater, XII).<\/li><br/><li>Adicionalmente, la Ley de Responsabilidad Ambiental de la Ciudad de México (LRA) define <b>&quot;Daño al ambiente&quot;<\/b> como la pérdida, deterioro o afectación adversa derivada de <b>&quot;construcciones que incumplan con la superficie máxima o total de construcción, así como con la densidad, porcentaje de área libre, los niveles o altura permitidos en los programas de desarrollo urbano&quot;<\/b> (Ley LRA Artículo 2, II). Su casa se considera un <b>&quot;Elemento artificial&quot;<\/b> (Ley LRA Artículo 2, V).<\/li><br/><li>La Procuraduría Ambiental y del Ordenamiento Territorial (PAOT) puede ser considerada representante de la víctima colectiva de delitos contra el ambiente y los que atenten contra los elementos artificiales del ambiente, y puede solicitar la reparación integral de los daños (Ley LRA Artículo 80).<\/li><br/><li>También, la Ley Ambiental de la Ciudad de México (LACDMX) menciona la <b>&quot;Contaminación acústica&quot;<\/b> que incluye <b>&quot;vibraciones&quot;<\/b> que pueden producir <b>&quot;daños para la salud de las personas y sus bienes&quot;<\/b> (Ley LACDMX Artículo 4, XIX). Esto podría ser relevante si las vibraciones de la construcción están causando las cuarteaduras.<\/li><\/ul>\" <br> Dependiendo el fundamento legal citado arriba, el próximo paso podría ser presentar tu denuncia. Abajo encontrarás una guía del proceso en el botón <strong>Pasos para denunciar con un SUAC<\/strong>. Haz clic en dicho botón y lee las instrucciones abajo. Ignora los demás botones."}};
+  function imgSrc(f) { return '../images/' + f; }
+  var OFICIAL = { suac: ['https://311locatel.cdmx.gob.mx/', 'Abrir el sitio del 311'], paot: ['https://paot.org.mx/denunciantes/inicia-tu-denuncia.php', 'Abrir el sitio de la PAOT'] };
+  var PASOS_PAOT = [
+    ['photo_4918166754756857279_y.jpg', 'Entre a la página de denuncias de la PAOT y llene el tema, sus datos de contacto, su domicilio y la <b>dirección de los hechos</b>. En la <b>descripción</b>, pegue el texto de su denuncia.', 'Formulario de denuncia de la PAOT'],
+    ['photo_4918166754756857277_y.jpg', 'Al final, elija si quiere que sus datos sean confidenciales, lea el aviso de privacidad y toque <b>Enviar</b>.', 'Final del formulario de la PAOT con la opción de confidencialidad'],
+    ['photo_4918166754756857276_y.jpg', 'Le llega un correo con su <b>folio</b>. Guárdelo en Mis trámites para darle seguimiento.', 'Correo de confirmación de la PAOT con el folio']
+  ];
+  function pasosEnLugar(caja, k) {
+    var lista = k === 'paot' ? PASOS_PAOT : PASOS, i = 0;
+    caja.innerHTML = '<p class="nota" aria-live="polite" style="margin:0"></p><div class="paso-cuerpo"></div>' +
+      '<div class="paso-nav"><button type="button" class="boton sec">Anterior</button><button type="button" class="boton">Siguiente</button></div>' +
+      '<a class="boton ancho sec" style="margin-top:.5rem" target="_blank" rel="noopener" href="' + OFICIAL[k][0] + '">' + OFICIAL[k][1] + ' ↗</a>';
+    var cuenta = caja.querySelector('.nota'), cuerpo = caja.querySelector('.paso-cuerpo'), bs = caja.querySelectorAll('.paso-nav button');
+    function pintar() {
+      var x = lista[i];
+      cuenta.textContent = 'Paso ' + (i + 1) + ' de ' + lista.length;
+      cuerpo.innerHTML = '<p style="margin:.3rem 0">' + x[1] + '</p><img src="' + imgSrc(x[0]) + '" alt="' + x[2] + '" loading="lazy">';
+      bs[0].disabled = i === 0; bs[0].style.opacity = i === 0 ? .45 : 1;
+      bs[1].disabled = i === lista.length - 1; bs[1].style.opacity = i === lista.length - 1 ? .45 : 1;
+    }
+    bs[0].addEventListener('click', function () { if (i > 0) { i--; pintar(); } });
+    bs[1].addEventListener('click', function () { if (i < lista.length - 1) { i++; pintar(); } });
+    pintar();
+  }
+  var GUIAS = {
+    suac: { t: 'Denuncia en el 311 (SUAC)', d: 'Quejas a la Alcaldía: ruido, locales, obras. Necesita una cuenta.' },
+    paot: { t: 'Denuncia en la PAOT', d: 'Obras, uso de suelo y daños al ambiente o a su casa.' }
+  };
+  var PERMITIDAS = { P: 1, UL: 1, OL: 1, LI: 1, STRONG: 1, EM: 1, B: 1, I: 1, BR: 1 };
+  function sanitizar(nodo) {
+    var out = document.createDocumentFragment();
+    nodo.childNodes.forEach(function (c) {
+      if (c.nodeType === 3) out.appendChild(document.createTextNode(c.textContent));
+      else if (c.nodeType === 1) {
+        if (PERMITIDAS[c.tagName]) { var e = document.createElement(c.tagName.toLowerCase()); e.appendChild(sanitizar(c)); out.appendChild(e); }
+        else out.appendChild(sanitizar(c));
+      }
+    });
+    return out;
+  }
+  function aNodo(html) {
+    var div = document.createElement('div');
+    div.appendChild(sanitizar(new DOMParser().parseFromString(html, 'text/html').body));
+    return div;
+  }
+  function procesar(raw) {
+    var corte = raw.search(/Dependiendo (el|del) fundamento legal citado arriba/);
+    if (corte > -1) raw = raw.slice(0, corte);
+    raw = raw.replace(/\\"/g, '"').replace(/\\n/g, ' ').replace(/"\s*(<br\s*\/?>\s*)*$/i, '').trim();
+    var cont = aNodo(raw);
+    var aviso = '';
+    var p0 = cont.querySelector('p');
+    if (p0 && /^(Disclaimer|Descargo)/i.test(p0.textContent.trim())) {
+      aviso = p0.textContent.trim().replace(/^(Disclaimer legal|Descargo de responsabilidad legal)\s*:\s*/i, '');
+      p0.parentNode.removeChild(p0);
+    }
+    var texto = cont.textContent, citas = [];
+    function sumar(t) { t = t.replace(/\s+/g, ' ').trim(); if (t && citas.indexOf(t) < 0) citas.push(t); }
+    cont.querySelectorAll('em').forEach(function (e) { if (/Art[ií]culo/i.test(e.textContent)) sumar(e.textContent); });
+    var re = /\((Ley [^()]*?Art[ií]culo[^()]*?)\)/g, m;
+    while ((m = re.exec(texto))) sumar(m[1]);
+    var guias = [];
+    if (/PAOT|Procuradur[ií]a Ambiental/i.test(texto)) guias.push('paot');
+    if (/Alcald[ií]a|311|SUAC|queja/i.test(texto)) guias.push('suac');
+    return { cont: cont, aviso: aviso, citas: citas, guias: guias };
+  }
+  var actualResp = null;
+  function mostrarRespuesta(clave) {
+    var r = RESP[clave], p = procesar(r.html);
+    actualResp = { texto: r.texto, citas: p.citas };
+    document.getElementById('r-contaste').textContent = r.texto;
+    var g = document.getElementById('r-guias');
+    g.innerHTML = '';
+    (p.guias.length ? p.guias : ['suac']).forEach(function (k, n) {
+      var a = document.createElement('article');
+      a.className = 'tarjeta' + (n === 0 ? ' principal' : '');
+      a.innerHTML = '<h5>' + GUIAS[k].t + '</h5><p>' + GUIAS[k].d + '</p>' +
+        '<button type="button" class="boton' + (n ? ' sec' : '') + '" aria-expanded="false">Ver los pasos aquí</button>' +
+        '<div class="pasos-inline" hidden></div>';
+      var btn = a.querySelector('button'), caja = a.querySelector('.pasos-inline');
+      btn.addEventListener('click', function () {
+        var abierto = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!abierto));
+        btn.textContent = abierto ? 'Ver los pasos aquí' : 'Ocultar los pasos';
+        caja.hidden = abierto;
+        if (!abierto && !caja.dataset.listo) { caja.dataset.listo = '1'; pasosEnLugar(caja, k); }
+      });
+      g.appendChild(a);
+    });
+    var cuerpo = document.getElementById('r-cuerpo');
+    cuerpo.innerHTML = ''; cuerpo.appendChild(p.cont);
+    cuerpo.classList.add('recortado');
+    var mas = document.getElementById('r-mas');
+    mas.setAttribute('aria-expanded', 'false'); mas.textContent = 'Leer toda la respuesta';
+    var ul = document.getElementById('r-citas');
+    ul.innerHTML = '';
+    p.citas.forEach(function (c) { var li = document.createElement('li'); li.textContent = c; ul.appendChild(li); });
+    document.getElementById('r-ncitas').textContent = p.citas.length;
+    document.getElementById('r-aviso').textContent = 'Es orientación general a partir de las leyes de la CDMX, armada por un programa que puede equivocarse. Para su caso concreto, consulte a una persona abogada.' + (p.aviso ? ' Nota del modelo: ' + p.aviso : '');
+    var enl = document.createElement('a'); enl.href = '#p-como'; enl.textContent = 'Cómo funciona';
+    document.getElementById('r-aviso').append(' ', enl);
+    var crudo = document.getElementById('crudo');
+    crudo.innerHTML = ''; crudo.appendChild(aNodo(r.html));
+    document.getElementById('r-texto').value = r.texto + (p.citas.length ? '\n\nFundamento: ' + p.citas.join('. ') + '.' : '');
+    document.getElementById('copiar-estado').textContent = 'Péguelo en "Descripción del problema" del 311 o de la PAOT.';
+  }
+  document.getElementById('r-mas').addEventListener('click', function () {
+    var c = document.getElementById('r-cuerpo'), abierto = this.getAttribute('aria-expanded') === 'true';
+    c.classList.toggle('recortado', abierto);
+    this.setAttribute('aria-expanded', String(!abierto));
+    this.textContent = abierto ? 'Leer toda la respuesta' : 'Mostrar menos';
+  });
+  document.getElementById('ver-crudo').addEventListener('click', function () {
+    var c = document.getElementById('crudo'), abierto = this.getAttribute('aria-expanded') === 'true';
+    c.hidden = abierto; this.setAttribute('aria-expanded', String(!abierto));
+    this.textContent = abierto ? 'Ver cómo se ve hoy' : 'Ocultar cómo se ve hoy';
+  });
+  // Respuesta real fuera de alcance (banco, 19/11): se muestra limpia y plegada
+  var RESP_FUERA = "<!-- Disclaimer Legal: La información proporcionada a continuación se basa exclusivamente en el contexto legal suministrado y no constituye asesoramiento legal. Para una orientación específica sobre su situación, se recomienda consultar a un profesional del derecho. -->\\n\\n<p>Estimado ciudadano,<\/p>\\n\\n<p>Hemos revisado su queja sobre la demanda de un banco por una deuda de tarjeta de crédito.<\/p>\\n\\n<ul>\\n    <li>Lamentablemente, la información legal proporcionada en el contexto (Ley LDUDF, Ley LOACDMX, Ley LRA, Ley LCCCDMX, Ley LACDMX) <b>no contiene artículos o disposiciones relacionadas con deudas de tarjetas de crédito, procesos bancarios o derechos del consumidor en el ámbito financiero<\/b>.<\/li>\\n    <li>Las leyes presentadas abordan temas como el desarrollo urbano, la administración de alcaldías, la responsabilidad ambiental y la cultura cívica, los cuales no son aplicables a su situación de deuda bancaria.<\/li>\\n    <li>Por lo tanto, con la información disponible en este contexto, <b>no podemos determinar si su queja tiene fundamento legal para iniciar un proceso o demanda<\/b> con base en las leyes mencionadas.<\/li>\\n<\/ul>\\n\\n<p>Le sugerimos buscar asesoría legal especializada en derecho bancario o del consumidor para obtener orientación sobre cómo proceder con la demanda del banco.<\/p>\" <br> Dependiendo el fundamento legal citado arriba, el próximo paso podría ser presentar tu denuncia. Abajo encontrarás una guía del proceso en el botón <strong>Pasos para denunciar con un SUAC<\/strong>. Haz clic en dicho botón y lee las instrucciones abajo. Ignora los demás botones.";
+  var VACIA = /no se encontr[oó] informaci[oó]n relevante|no contiene[n]? (art[ií]culos|disposiciones)|no (son|es) aplicables?|no podemos determinar/i;
+  (function () { var pf = procesar(RESP_FUERA); document.getElementById('f-cuerpo').appendChild(pf.cont); if (!VACIA.test(pf.cont.textContent)) console.warn('no reconocida'); })();
+
+  // Variante estructurada: las mismas dos respuestas, reescritas a mano en el formato propuesto
+  var ESTR = {
+    bar: {
+      vias: [
+        { titulo: 'Denuncie el ruido en el 311 (SUAC)', para: 'La Alcaldía puede atender quejas por infracciones cívicas y afectaciones al entorno, y dar seguimiento hasta la sanción.', necesitas: ['Una cuenta en el 311', 'La dirección del bar', 'Fotos o videos con fecha'], guia: 'suac', citas: ['Ley Orgánica de Alcaldías de la CDMX, art. 37, fr. II'] },
+        { titulo: 'Pida conciliación en su Alcaldía', para: 'Para buscar un acuerdo con el bar, con una persona que medie.', necesitas: [], guia: null, citas: ['Ley Orgánica de Alcaldías de la CDMX, art. 37, fr. III'] },
+        { titulo: 'Pida asesoría jurídica gratuita', para: 'Su Alcaldía da orientación sin costo si quiere ir más allá de la queja.', necesitas: [], guia: null, citas: ['Ley Orgánica de Alcaldías de la CDMX, art. 37, fr. I'] }
+      ],
+      texto: 'Junto a mi domicilio opera un bar que pone música a volumen muy alto hasta las 3:00 horas todos los fines de semana. Solicito que la Alcaldía atienda esta queja por infracciones cívicas y afectaciones al entorno, con fundamento en el artículo 37, fracción II, de la Ley Orgánica de Alcaldías de la Ciudad de México.'
+    },
+    obra: {
+      vias: [
+        { titulo: 'Manifieste su inconformidad en la Alcaldía', para: 'Si su vecino amplía su casa, la obra tuvo que pasar por la publicitación vecinal. Puede presentar por escrito su inconformidad por los daños a su casa.', necesitas: ['Un escrito que explique por qué le afecta', 'Fotos de las cuarteaduras con fecha', 'Qué relación hay entre la obra y el daño'], guia: null, citas: ['Ley de Desarrollo Urbano del Distrito Federal, arts. 94 Bis y 94 Ter', 'Misma ley, art. 94 Quater, fr. VI, VII, IX y XII'] },
+        { titulo: 'Denuncia en la PAOT', para: 'Las construcciones que no respetan los niveles permitidos pueden ser daño al ambiente, y la PAOT puede pedir la reparación de los daños.', necesitas: ['La dirección de la obra', 'Fotos de la obra y de los daños'], guia: 'paot', citas: ['Ley de Responsabilidad Ambiental de la CDMX, art. 2, fr. II y V', 'Misma ley, art. 80', 'Ley Ambiental de la CDMX, art. 4, fr. XIX (vibraciones)'] }
+      ],
+      texto: 'Mi vecino está construyendo un tercer piso y desde que empezó la obra se están cuarteando las paredes de mi casa. Manifiesto mi inconformidad por las afectaciones patrimoniales que causa la obra, con fundamento en el artículo 94 Quater, fracciones VI, VII y IX, de la Ley de Desarrollo Urbano del Distrito Federal.'
+    }
+  };
+  var NOMBRE_GUIA = { suac: 'Ver los pasos en el 311', paot: 'Ver los pasos en la PAOT' };
+  var estrActual = 'bar';
+  function mostrarEstructurada(clave) {
+    estrActual = clave;
+    var d = ESTR[clave], cont = document.getElementById('e-vias'), todas = [];
+    cont.innerHTML = '';
+    d.vias.forEach(function (v, n) {
+      var a = document.createElement('article');
+      a.className = 'tarjeta' + (n === 0 ? ' principal' : '');
+      var h = document.createElement('h5');
+      h.innerHTML = '<span class="num-via">' + (n + 1) + '</span>';
+      h.appendChild(document.createTextNode(v.titulo));
+      a.appendChild(h);
+      var p = document.createElement('p'); p.textContent = v.para; a.appendChild(p);
+      if (v.necesitas.length) { var q = document.createElement('p'); q.className = 'nota'; q.style.margin = '.3rem 0 0'; q.textContent = 'Necesita: ' + v.necesitas.map(function (x) { return x.charAt(0).toLowerCase() + x.slice(1); }).join(', ') + '.'; a.appendChild(q); }
+      if (v.guia) { var b = document.createElement('a'); b.className = 'boton' + (n ? ' sec' : ''); b.href = '#p-guia'; b.textContent = NOMBRE_GUIA[v.guia]; a.appendChild(b); }
+      cont.appendChild(a);
+      v.citas.forEach(function (c) { if (todas.indexOf(c) < 0) todas.push(c); });
+    });
+    var ul = document.getElementById('e-citas'); ul.innerHTML = '';
+    todas.forEach(function (c) { var li = document.createElement('li'); li.textContent = c; ul.appendChild(li); });
+    document.getElementById('e-ncitas').textContent = todas.length;
+    document.getElementById('e-texto').value = d.texto;
+    document.getElementById('e-copiar-estado').textContent = 'Péguelo en "Descripción del problema" del 311 o de la PAOT.';
+  }
+  document.getElementById('e-copiar').addEventListener('click', function () {
+    var est = document.getElementById('e-copiar-estado'), t = document.getElementById('e-texto').value;
+    function ok() { est.textContent = 'Copiado. Péguelo en "Descripción del problema".'; }
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, function () { est.textContent = t; });
+    else est.textContent = t;
+  });
+
+  document.querySelectorAll('input[name="resp"]').forEach(function (r) {
+    r.addEventListener('change', function () { mostrarRespuesta(r.value); mostrarEstructurada(r.value); });
+  });
+  mostrarRespuesta('bar');
+  mostrarEstructurada('bar');
+
+  // ── Estado compartido por todas las pantallas, guardado en la URL (?ancho=…&variante=…) ──
+  var PARAMS = new URLSearchParams(location.search);
+  var VARIANTE = PARAMS.get('variante') === 'estructurada' ? 'estructurada' : 'actual';
+  var ANCHO = [360, 440, 820, 1366].indexOf(+PARAMS.get('ancho')) > -1 ? +PARAMS.get('ancho') : 360;
+  function guardarURL() {
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set('ancho', ANCHO);
+      u.searchParams.set('variante', VARIANTE);
+      history.replaceState(null, '', u);
+    } catch (err) {}
+  }
+  function sincronizar(prefijo, valor) {
+    document.querySelectorAll('input[name^="' + prefijo + '"]').forEach(function (r) { r.checked = r.value === String(valor); });
+  }
+
+  // ── Variante de la respuesta: selector en las pantallas que cambian, aplica a todas ──
+  var conVariante = [];
+  function aplicarVariante(v) {
+    VARIANTE = v;
+    conVariante.forEach(function (sec) { sec.classList.remove('var-actual', 'var-estructurada'); sec.classList.add('var-' + v); });
+    sincronizar('variante-', v);
+    guardarURL();
+  }
+  document.querySelectorAll('.rev-pantalla').forEach(function (sec) {
+    if (!sec.querySelector('[data-var]')) return;
+    conVariante.push(sec);
+    var fs = document.createElement('fieldset');
+    fs.className = 'sel-ancho sel-var';
+    var nombre = 'variante-' + sec.id;
+    fs.innerHTML = '<legend>Variante de la respuesta (cambia las pantallas 3 y 4)</legend>' +
+      '<label><input type="radio" name="' + nombre + '" value="actual"><span>Actual, sin cambiar el backend</span></label>' +
+      '<label><input type="radio" name="' + nombre + '" value="estructurada"><span>Estructurada, cambiando el backend</span></label>';
+    var col = sec.querySelector('.telefono').closest('.rev-pantalla > div');
+    col.insertBefore(fs, col.firstChild);
+    fs.querySelectorAll('input').forEach(function (r) {
+      r.addEventListener('change', function () { aplicarVariante(r.value); });
+    });
+  });
+  aplicarVariante(VARIANTE);
+
+  document.getElementById('copiar-denuncia').addEventListener('click', function () {
+    var est = document.getElementById('copiar-estado');
+    var texto = document.getElementById('r-texto').value;
+    function ok() { est.textContent = 'Copiado. Péguelo en "Descripción del problema".'; }
+    if (navigator.clipboard) navigator.clipboard.writeText(texto).then(ok, function () { est.textContent = texto; });
+    else est.textContent = texto;
+  });
+
+  // ── Aviso de alcance mientras se escribe (lista de palabras, sin backend) ──
+  var TEMAS = [
+    [/deuda|banco|tarjeta de cr[eé]dito|embargo|cobranza/i, 'deudas'],
+    [/divorci|pensi[oó]n aliment|custodia/i, 'familia'],
+    [/despid|finiquito|patr[oó]n/i, 'trabajo'],
+    [/herencia|testamento|sucesi[oó]n/i, 'herencias']
+  ];
+  var avisoAlc = document.getElementById('aviso-alcance');
+  campo.addEventListener('input', function () {
+    var t = campo.value, tema = null;
+    TEMAS.forEach(function (x) { if (!tema && x[0].test(t)) tema = x[1]; });
+    avisoAlc.hidden = !tema;
+    if (tema) avisoAlc.querySelector('[data-tema]').textContent = tema;
+  });
+
+  // ── ¿Le sirvió? ──
+  document.querySelectorAll('.util .chips-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      b.parentNode.querySelectorAll('.chips-btn').forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
+      b.setAttribute('aria-pressed', 'true');
+    });
+  });
+
+  // ── Guía paso a paso (capturas del repo) ──
+  var PASOS = [
+    ['photo_4918166754756857275_y.jpg', 'Entre a <b>311locatel.cdmx.gob.mx</b> y toque <b>Iniciar reporte SUAC</b>.', 'Página de inicio del 311 con el botón Iniciar reporte SUAC'],
+    ['photo_4918166754756857274_z.jpg', 'Inicie sesión con su correo y contraseña. Si no tiene cuenta, toque <b>Crear cuenta</b>.', 'Formulario de inicio de sesión del 311'],
+    ['photo_4918166754756857273_y.jpg', 'Elija si quiere recibir el código de seguridad por correo o por mensaje, y escríbalo.', 'Pantalla para elegir correo o SMS para el código'],
+    ['photo_4918166754756857272_x.jpg', 'Escriba la <b>dirección de los hechos</b>: dónde pasa el problema, no su domicilio.', 'Formulario de dirección de los hechos'],
+    ['photo_4918166754756857271_y.jpg', 'En la <b>descripción del problema</b> pegue el texto que copió de su respuesta.', 'Campo de descripción del problema'],
+    ['photo_4918166754756857270_z.jpg', 'Suba fotos o PDF si los tiene, acepte compartir los datos con las autoridades y toque <b>Enviar reporte</b>.', 'Final del formulario con el botón Enviar reporte'],
+    ['photo_4918166754756857269_z.jpg', 'Le muestra su <b>folio</b>. <a href="#p-tramites">Guárdelo en Mis trámites</a> para darle seguimiento.', 'Confirmación del reporte con el número de folio']
+  ];
+  var i = 0;
+  var cont = document.getElementById('guia-paso');
+  var cuenta = document.getElementById('guia-cuenta');
+  var ant = document.getElementById('guia-ant');
+  var sig = document.getElementById('guia-sig');
+  function pintarPaso() {
+    var p = PASOS[i];
+    cont.innerHTML = '<p>' + p[1] + '</p><img src="' + imgSrc(p[0]) + '" alt="' + p[2] + '" loading="lazy">';
+    cuenta.textContent = 'Paso ' + (i + 1) + ' de ' + PASOS.length;
+    ant.disabled = i === 0; ant.style.opacity = i === 0 ? .45 : 1;
+    sig.textContent = i === PASOS.length - 1 ? 'Anotar mi folio' : 'Siguiente';
+  }
+  ant.addEventListener('click', function () { if (i > 0) { i--; pintarPaso(); } });
+  sig.addEventListener('click', function () {
+    if (i < PASOS.length - 1) { i++; pintarPaso(); } else { location.hash = 'p-tramites'; document.getElementById('folio-num').focus(); }
+  });
+  pintarPaso();
+
+  // ── Mis trámites ──
+  var lista = document.getElementById('lista-tramites');
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function pintarTramites() {
+    if (!tramites.length) {
+      lista.innerHTML = '<div class="vacio"><p><b>Todavía no anotó ningún folio.</b></p><p>Cuando presente una denuncia, anote aquí el folio para no perderlo. Se guarda solo en este teléfono.</p></div>';
+    } else {
+      lista.innerHTML = tramites.map(function (t) {
+        return '<article class="tarjeta tramite"><div><div class="nota" style="margin:0">' + esc(t.aut) + ' · ' + esc(t.fecha) + '</div><div class="folio">' + esc(t.folio) + '</div></div>' +
+          '<a class="boton sec" style="min-height:44px;padding:.3rem .8rem" href="' + (t.aut === 'PAOT' ? 'https://paot.org.mx/' : 'https://311locatel.cdmx.gob.mx/') + '" target="_blank" rel="noopener">Consultar ↗</a></article>';
+      }).join('');
+    }
+    pintarCabeceras();
+  }
+  document.getElementById('form-folio').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = document.getElementById('folio-num').value.trim();
+    if (!f) return;
+    tramites.unshift({ aut: document.getElementById('folio-aut').value, folio: f, fecha: new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }) });
+    pintarTramites();
+  });
+  pintarTramites();
+
+  // ── Llegada desde el Boletín: según el tipo de juicio ──
+  var TIPOS = {
+    arrendamiento: { nombre: 'arrendamiento', vecinal: true },
+    deuda: { nombre: 'cobro de deuda', vecinal: false }
+  };
+  function pintarBoletin(k) {
+    var t = TIPOS[k], cont = document.getElementById('boletin-app');
+    document.getElementById('boletin-tipo-rot').textContent = k;
+    var u = document.querySelector('#p-boletin .nav-url span'); if (u) u.innerHTML = '<b>bandatos.org</b>/todo-derecho-vecino/?utm_source=boletin-judicial&amp;tipo=' + k;
+    var volver = '<p style="margin:0 0 .8rem"><a href="#p-boletin">← Volver a su expediente en el Boletín</a></p>';
+    if (t.vecinal) {
+      cont.innerHTML = volver +
+        '<div class="aviso info"><p><b>Viene del Boletín Judicial.</b></p><p>Su juicio es de <b>' + t.nombre + '</b>. Si el problema es con quien vive al lado o con el inmueble, aquí le orientamos sobre a quién acudir.</p></div>' +
+        '<h3>¿Qué está pasando con el inmueble o con sus vecinos?</h3>' +
+        '<label class="etiqueta" for="q-boletin">Cuéntelo con sus palabras</label>' +
+        '<textarea class="campo" id="q-boletin" rows="4">Tengo un juicio de ' + t.nombre + '. </textarea>' +
+        '<p class="nota" style="margin:.3rem 0 0">Puede borrar o cambiar la primera frase.</p>' +
+        '<a class="boton ancho" href="#p-espera">Buscar qué puedo hacer</a>';
+    } else {
+      cont.innerHTML = volver +
+        '<div class="aviso alerta"><p><b>Su juicio es de ' + t.nombre + '.</b></p><p>Todo Derecho Vecino orienta sobre problemas con vecinos, obras, locales y uso de la calle. Para un juicio de ' + t.nombre + ' no le podemos orientar bien.</p></div>' +
+        '<h4>Dónde le pueden ayudar</h4>' +
+        '<ul class="lista-enlaces"><li><a href="#p-fuera"><b>[Defensoría o clínica jurídica]</b><small>Decisión pendiente: a quién derivar.</small></a></li></ul>' +
+        '<details style="margin-top:1rem"><summary>Es otro problema, con un vecino</summary>' +
+        '<label class="etiqueta" for="q-boletin" style="margin-top:.4rem">Cuéntelo con sus palabras</label>' +
+        '<textarea class="campo" id="q-boletin" rows="3"></textarea>' +
+        '<a class="boton ancho" href="#p-espera">Buscar qué puedo hacer</a></details>';
+    }
+  }
+  document.querySelectorAll('input[name="tipo-boletin"]').forEach(function (r) {
+    r.addEventListener('change', function () { pintarBoletin(r.value); });
+  });
+  pintarBoletin('arrendamiento');
+
+  // ── Anchos: selector en cada pantalla, aplica a todas ──
+  var ALTOS = { 360: 680, 440: 860, 820: 1060, 1366: 700 };
+  var ETQ = { 360: '360 · celular chico', 440: '440 · celular grande', 820: '820 · tablet', 1366: '1366 · laptop' };
+  var pantallas = [];
+  function aplicarAncho(sec, t, marco, rotulo, w) {
+    sec.classList.toggle('ancho-grande', w > 440);
+    t.style.setProperty('--w', w + 'px');
+    t.style.setProperty('--h', ALTOS[w] + 'px');
+    t.style.transform = ''; marco.style.height = '';
+    var disp = marco.clientWidth, real = w + 20;
+    if (real > disp) {
+      var k = disp / real;
+      t.style.transform = 'scale(' + k + ')';
+      marco.style.height = Math.ceil((ALTOS[w] + 78) * k) + 'px';
+    }
+    if (rotulo) {
+      if (!rotulo.dataset.base) rotulo.dataset.base = rotulo.innerHTML;
+      rotulo.innerHTML = rotulo.dataset.base + ' · ' + w + ' px' + (real > disp ? ' a escala' : '');
+    }
+  }
+  function reaplicar() { pantallas.forEach(function (f) { f(); }); }
+  function cambiarAncho(w) {
+    ANCHO = w;
+    sincronizar('ancho-', w);
+    reaplicar();
+    guardarURL();
+  }
+  document.querySelectorAll('.rev-pantalla').forEach(function (sec) {
+    var t = sec.querySelector('.telefono');
+    if (!t) return;
+    var marco = document.createElement('div');
+    marco.className = 'marco';
+    t.parentNode.insertBefore(marco, t);
+    marco.appendChild(t);
+    var rotulo = marco.parentNode.querySelector('.telefono-rotulo');
+    var fs = document.createElement('fieldset');
+    fs.className = 'sel-ancho';
+    var nombre = 'ancho-' + sec.id;
+    fs.innerHTML = '<legend>Ancho de pantalla (cambia todas)</legend>' + [360, 440, 820, 1366].map(function (w) {
+      return '<label><input type="radio" name="' + nombre + '" value="' + w + '"><span>' + ETQ[w] + '</span></label>';
+    }).join('');
+    marco.parentNode.insertBefore(fs, marco);
+    fs.querySelectorAll('input').forEach(function (r) {
+      r.addEventListener('change', function () {
+        var y = sec.getBoundingClientRect().top;
+        cambiarAncho(+r.value);
+        window.scrollBy(0, sec.getBoundingClientRect().top - y);
+      });
+    });
+    pantallas.push(function () { aplicarAncho(sec, t, marco, rotulo, ANCHO); });
+  });
+  window.addEventListener('resize', reaplicar);
+  cambiarAncho(ANCHO);
+})();
+</script>
+</body>
+</html>
