@@ -33,7 +33,7 @@
     </header>
 
     <p class="instruction">
-        Escribe tu problema, y dale clic al botón "Enviar" al terminar para ofrecerte una ruta de solución (el modelo actual tarda de 30-60 segundos en cargar la respuesta):
+        Escribe tu problema, y dale clic al botón "Enviar" al terminar para ofrecerte una solución (el modelo actual tarda de 30-60 segundos en cargar la respuesta):
     </p>
 
     <!-- <input type="text" id="userInput" placeholder="Escribe tu problema aquí">
@@ -47,9 +47,17 @@
 
         <textarea id="userInput" rows="3" cols="100" placeholder="Escribe tu problema aquí, por ejemplo: El vecino quiere cortar un arbol de la banqueta porque dice que le estorba, qué hago?"></textarea>
         <br>
-        <button id="submitButton">Enviar</button>
+        <!-- Keep request feedback beside the button, wrapping only when space is limited. -->
+        <div class="submit-row">
+            <button id="submitButton">Enviar</button>
+            <span id="requestProgress" class="request-progress" hidden>
+                <span class="request-spinner" aria-hidden="true"></span>
+                <span id="requestTimer" role="timer" aria-live="off">Procesando... 0/60 s</span>
+            </span>
+        </div>
 
-        <div id="statusMessage" class="message"></div>
+        <!-- Announce request status once, without announcing every elapsed second. -->
+        <div id="statusMessage" class="message" role="status"></div>
         
         <div class="output-section">
             <h2>Respuesta:</h2>

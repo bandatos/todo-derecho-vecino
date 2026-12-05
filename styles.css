@@ -220,10 +220,55 @@ button:focus-visible, textarea:focus-visible, .diagram-scroll:focus-visible {
     outline-offset: 3px;
 }
 
+/* Align the transparent loading ring and timer beside Enviar; allow narrow-screen wrapping. */
+.submit-row, .request-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.request-progress[hidden] {
+    /* Explicitly preserve hidden behavior despite the flex display rule above. */
+    display: none;
+}
+
+.request-spinner {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    border: 3px solid rgba(37, 90, 44, 0.2);
+    border-top-color: rgb(37, 90, 44);
+    border-radius: 50%;
+    animation: request-spin 0.8s linear infinite;
+}
+
+/* Rotate only the ring, leaving its center transparent and the text stationary. */
+@keyframes request-spin {
+    to { transform: rotate(360deg); }
+}
+
+#requestTimer {
+    font-variant-numeric: tabular-nums;
+}
+
+#submitButton:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+/* Readers who prefer less motion still receive the textual elapsed-time feedback. */
+@media (prefers-reduced-motion: reduce) {
+    .request-spinner {
+        animation: none;
+    }
+}
+
 @media (max-width: 40rem) {
     /* Use the available phone width for controls and soften long button corners. */
     #submitButton {
-        width: 100%;
+        /* Keep room beside the button for feedback on mobile as well. */
+        width: auto;
     }
 
     .oval-btn {

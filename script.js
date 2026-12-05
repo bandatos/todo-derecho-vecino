@@ -44,6 +44,10 @@ const outputDisplay = document.getElementById('outputDisplay');
 const statusMessage = document.getElementById('statusMessage');
 const errorMessage = document.getElementById('errorMessage');
 
+// Cache the loading controls; their visibility follows the entire request lifecycle.
+const requestProgress = document.getElementById('requestProgress');
+const requestTimer = document.getElementById('requestTimer');
+
 // Function to update the output display area
 function updateOutputDisplay(data) {
     // Clear previous error messages
@@ -73,7 +77,23 @@ function showErrorMessage(message) {
 
 // Function to send text to Cloud Run
 async function sendTextToCloudRun(inputText) {
-    showStatus('Processing your text...', 'info');
+    // Prevent duplicate submissions and restart the elapsed-time display for each request.
+    if (submitButton.disabled) return;
+    submitButton.disabled = true;
+    requestProgress.hidden = false;
+    errorMessage.textContent = '';
+    const startedAt = performance.now();
+    const updateRequestTimer = () => {
+        // Measure actual elapsed time so delayed browser timer callbacks do not cause drift.
+        // Sixty seconds is an estimate, not a timeout: keep counting for slower requests.
+        const seconds = Math.floor((performance.now() - startedAt) / 1000);
+        requestTimer.textContent = seconds <= 60
+            ? `Procesando... ${seconds}/60 s`
+            : `Procesando... ${seconds} s (más de lo estimado)`;
+    };
+    updateRequestTimer();
+    const progressInterval = setInterval(updateRequestTimer, 1000);
+    showStatus('Procesando tu consulta. Tiempo estimado: hasta 60 segundos.', 'info');
     outputDisplay.textContent = ''; // Clear previous output
 
     try {
@@ -98,6 +118,11 @@ async function sendTextToCloudRun(inputText) {
     } catch (error) {
         console.error('Error sending text to Cloud Run:', error);
         showErrorMessage(error.message); // Display error on the page
+    } finally {
+        // Always stop the timer and restore the button after success or any request failure.
+        clearInterval(progressInterval);
+        requestProgress.hidden = true;
+        submitButton.disabled = false;
     }
 }
 
