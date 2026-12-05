@@ -6,8 +6,10 @@
     <title>Todo derecho vecino</title>
     <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body  style="background-color: rgb(247, 242, 236)">
 
+    <!-- Share the main content's column width so the title, logo and divider align. -->
+    <header class="page-header">
     <h1>Todo derecho vecino</h1>
     <p class="subtitle">
         Una herramienta de acompañamiento legal para 
@@ -15,8 +17,20 @@
     </p>
     
     <img src="images/tdv_logo.jpeg" height="150" />
+    <img src="images/bandatos.png" height="150" />
+
+    <!-- Native details starts collapsed; clicking the summary or using the keyboard toggles it. -->
+    <details class="tool-explainer">
+        <summary>Quién hizo esta herramienta?</summary>
+        <p>
+            Todo derecho vecino es una herramienta desarrollada por bandatos, una comunidad activistas que trabaja en proyectos de datos con impacto social. 
+            Puedes ver más información sobre nosotros en nuestra paǵina principal y en nuestras redes: <a href="https://bandatos.org" target="_blank">https://bandatos.org</a>
+
+        </p>
+    </details>
 
     <div class="divider"></div>
+    </header>
 
     <p class="instruction">
         Escribe tu problema, y dale clic al botón "Enviar" al terminar para ofrecerte una ruta de solución (el modelo actual tarda de 30-60 segundos en cargar la respuesta):
@@ -31,7 +45,7 @@
         
         <!-- <p>Enter your text below. It will be sent to a Cloud Run service for processing, and the output will be displayed here.</p> -->
 
-        <textarea id="userInput" rows="3" cols="100" placeholder="Escribe tu problema aquí"></textarea>
+        <textarea id="userInput" rows="3" cols="100" placeholder="Escribe tu problema aquí, por ejemplo: El vecino quiere cortar un arbol de la banqueta porque dice que le estorba, qué hago?"></textarea>
         <br>
         <button id="submitButton">Enviar</button>
 
@@ -46,7 +60,7 @@
     </div>
 
     <div class="button-container">
-        <button id="btnProblema" class="oval-btn info-toggle" data-info-box="infoBox1" aria-controls="infoBox1" aria-expanded="false">Soy un vecino afectado por un antro irregular sin uso de suelo aprobado</button>
+        <button id="btnProblemaNuevo" class="oval-btn info-toggle" data-info-box="infoBox3" aria-controls="infoBox3" aria-expanded="false">Pasos para denunciar con un SUAC</button>
     </div>
 
     <div class="button-container">
@@ -54,21 +68,21 @@
     </div>
 
     <div class="button-container">
-        <button id="btnProblemaNuevo" class="oval-btn info-toggle" data-info-box="infoBox3" aria-controls="infoBox3" aria-expanded="false">Pasos para denunciar con un SUAC</button>
-    </div>
-
-    <div class="button-container">
         <button id="btnProblemaNuevo" class="oval-btn info-toggle" data-info-box="infoBox4" aria-controls="infoBox4" aria-expanded="false">Otras denuncias</button>
     </div>
 
+    <div class="button-container">
+        <button id="btnProblema" class="oval-btn info-toggle" data-info-box="infoBox1" aria-controls="infoBox1" aria-expanded="false">Soy un vecino afectado por un antro irregular sin uso de suelo aprobado</button>
+    </div>
 
     <div id="infoBox1" class="info-box hidden">
     <head>
         <meta charset="UTF-8">
         <title>Plan jurídico para un vecino afectado</title>
         <style>
-            body {font-family: Arial, sans-serif; line-height: 1.6; margin: 20px;}
-            h1, h2, h3, h4 {margin-top: 1.5em;}
+            /* Scope guide spacing so these embedded styles do not override the page layout. */
+            .info-box {font-family: Arial, sans-serif; line-height: 1.6;}
+            .info-box :is(h1, h2, h3, h4) {margin-top: 1.5em;}
             .emoji {font-size: 1.2em; vertical-align: middle;}
             .warning {color: #b71c1c; font-weight: bold;}
 
@@ -100,7 +114,8 @@
             }
             .node-text {
                 font-family: 'Segoe UI', Tahoma, sans-serif;
-                font-size: 14px;
+                /* Match the readable body size at the diagram's minimum width. */
+                font-size: 18px;
                 fill: #0d47a1;
                 font-weight: 600;
                 text-anchor: middle;
@@ -117,7 +132,8 @@
             }
             /* Etiquetas de decisión */
             .decision-label {
-                font-size: 11px;
+                /* Keep branch annotations as readable as the other diagram labels. */
+                font-size: 18px;
                 fill: #42a5f5;
                 font-weight: 500;
             }
@@ -127,6 +143,8 @@
     <body>
 
                 <!-- Diagrama SVG Embebido (HTML Exclusivo) -->
+        <!-- Keep the wide diagram locally scrollable and keyboard accessible on mobile. -->
+        <div class="diagram-scroll" role="region" aria-label="Diagrama de pasos legales; desplázate horizontalmente para verlo completo" tabindex="0">
         <svg viewBox="0 0 900 620" xmlns="http://www.w3.org/2000/svg">
             
             <!-- Definiciones de flechas -->
@@ -197,6 +215,7 @@
             <text x="450" y="585" class="node-text">6. Siguientes Pasos</text>
             
         </svg>
+        </div>
 
             <h2>1. Define el conflicto</h2>
             <ol>
