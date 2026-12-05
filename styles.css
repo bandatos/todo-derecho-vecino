@@ -1,66 +1,104 @@
 html {
     /* use a sensible root size for rem calculations */
-    font-size: 16px;
+    font-size: 112.5%; /* 18px at default settings; respect the reader's font preference. */
 }
 
 body {
     font-family: Arial, sans-serif;
-    font-size: 1rem; /* equals 16px */
-    line-height: 1.5;
+    font-size: 1rem; /* equals 18px at default browser settings */
+    line-height: 1.6;
     color: #222;
+    /* Center a readable content column with gutters that also fit narrow phones. */
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: 1.25rem clamp(1rem, 4vw, 2.5rem) 3rem;
 }
 
 h1 {
-    font-size: 2.5rem; /* 40px */
+    font-size: clamp(1.75rem, 1.5rem + 1vw, 2rem); /* 31.5–36px */
     margin-bottom: 0.5rem;
 }
 
 h2 {
-    font-size: 2rem; /* 32px */
+    font-size: 1.5rem; /* 27px */
     margin-top: 1rem;
     margin-bottom: 0.5rem;
 }
 
 h3 {
-    font-size: 1.5rem; /* 24px */
+    font-size: 1.25rem; /* 22.5px */
     margin-top: 1rem;
     margin-bottom: 0.5rem;
 }
 
 h4 {
-    font-size: 1.25rem; /* 20px */
+    font-size: 1.125rem; /* 20.25px */
     margin-top: 1rem;
     margin-bottom: 0.5rem;
 }
 
 .subtitle {
-    font-size: 1.375rem; /* 22px */
+    font-size: 1.125rem; /* 20.25px */
     margin-top: 0.25rem;
 }
 
 .divider {
     height: 8px;
-    background-color: #235a9f;
+    background-color: rgb(37, 90, 44);
     margin: 20px 0;
 }
 
+/* Keep the expandable introduction within the header's responsive content column. */
+.tool-explainer {
+    margin-top: 1rem;
+    border: 0.125rem solid rgb(37, 90, 44);
+    border-radius: 1rem;
+    background-color: white;
+    overflow-wrap: anywhere;
+}
+
+/* Retain the native disclosure arrow and give the whole summary a generous tap area. */
+.tool-explainer summary {
+    padding: 0.875rem 1rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Separate the revealed explanation from its label without changing the body font size. */
+.tool-explainer[open] summary {
+    border-bottom: 1px solid rgb(37, 90, 44);
+}
+
+.tool-explainer p {
+    margin: 0;
+    padding: 1rem;
+}
+
+/* Make keyboard focus visible on the disclosure control as well as on form controls. */
+.tool-explainer summary:focus-visible {
+    outline: 3px solid #1976d2;
+    outline-offset: 3px;
+    border-radius: 0.875rem;
+}
+
 .instruction {
-    font-size: 1.625rem; /* ~26px */
+    font-size: 1rem; /* 18px, consistent with the form and guide text */
     margin-bottom: 1rem;
 }
 
 .button-container {
     display: flex;
     justify-content: center;
-    margin: 40px 0;
+    margin: 1rem 0;
 }
 
 .oval-btn {
-    padding: 1.25rem 3.75rem; /* 20px 60px */
+    padding: 0.875rem 1.5rem; /* Comfortable tap area without crowding long labels. */
     border-radius: 3.75rem; /* consistent with padding */
-    border: 0.125rem solid #235a9f;
+    border: 0.125rem solid rgb(37, 90, 44);
     background-color: white;
-    font-size: 2rem; /* 32px */
+    font-size: 1.125rem; /* 20.25px */
+    width: 100%;
     cursor: pointer;
     transition: 0.3s;
 }
@@ -72,12 +110,12 @@ h4 {
 /* Hidden box until button is clicked */
 .info-box {
     /* max-width: 600px; */
-    width: 70%;
+    width: 100%;
     margin: 1.25rem auto;
-    padding: 2.5rem;
-    border-radius: 2.5rem;
-    border: 0.125rem solid #235a9f;
-    font-size: 1.5rem; /* 24px */
+    padding: clamp(1rem, 3vw, 2rem);
+    border-radius: 1rem;
+    border: 0.125rem solid rgb(37, 90, 44);
+    font-size: 1rem; /* 18px */
     line-height: 1.6;
 
     opacity: 0;
@@ -98,3 +136,98 @@ textarea, pre {
     display: none;
 }
 
+/* Include borders and padding in declared widths so panels fit the viewport. */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+/* Share the same readable font across native form controls and page text. */
+button, textarea {
+    font: inherit;
+}
+
+button {
+    min-height: 2.75rem;
+    white-space: normal;
+}
+
+#submitButton {
+    padding: 0.625rem 1.5rem;
+    cursor: pointer;
+}
+
+textarea {
+    /* Override the intrinsic cols width and allow only vertical resizing. */
+    display: block;
+    width: 100%;
+    min-height: 8rem;
+    padding: 0.75rem;
+    resize: vertical;
+}
+
+/* Keep prose at a comfortable line length and wrap long links or responses. */
+.page-header, .subtitle, .instruction, .container, .button-container, .info-box {
+    max-width: 70ch;
+    margin-left: auto;
+    margin-right: auto;
+    overflow-wrap: anywhere;
+}
+
+h1, h2, h3, h4 {
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+#outputDisplay {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Scale guide screenshots proportionally while retaining their desktop height cap. */
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Preserve the logo's height cap inside the aligned header column. */
+.page-header > img {
+    max-height: 150px;
+}
+
+.info-box img {
+    display: block;
+    max-height: 600px;
+    margin: 1rem auto;
+}
+
+.info-box ul, .info-box ol, #outputDisplay ul, #outputDisplay ol {
+    padding-inline-start: 1.5rem;
+}
+
+/* Scroll only the diagram, keeping its labels readable instead of shrinking it. */
+.diagram-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.diagram-scroll svg {
+    min-width: 900px;
+}
+
+/* Show keyboard users which control or scrollable diagram currently has focus. */
+button:focus-visible, textarea:focus-visible, .diagram-scroll:focus-visible {
+    outline: 3px solid #1976d2;
+    outline-offset: 3px;
+}
+
+@media (max-width: 40rem) {
+    /* Use the available phone width for controls and soften long button corners. */
+    #submitButton {
+        width: 100%;
+    }
+
+    .oval-btn {
+        border-radius: 1rem;
+        padding-inline: 1rem;
+    }
+}
